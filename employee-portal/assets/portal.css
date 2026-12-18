@@ -120,3 +120,6 @@ input.bad,select.bad{border-color:var(--red);box-shadow:0 0 0 4px var(--red-t)}
 .secure{display:flex;align-items:center;gap:8px;color:#aeb8c4;font-size:14px}
 .secure svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2}
 @media(max-width:600px){.seg button{font-size:15px;padding:8px 6px}.secure span{display:none}}
+
+/* حقل فخ للبوتات */
+.hp{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
