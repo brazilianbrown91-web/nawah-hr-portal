@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>المباشرة والتجهيز | بوابة الموظفين - نواة</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 40 40%22%3E%3Crect width=%2240%22 height=%2240%22 rx=%2211%22 fill=%22%231f4bff%22/%3E%3Ccircle cx=%2220%22 cy=%2220%22 r=%227%22 fill=%22%23c6f432%22/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/hr.css">
+</head>
+<body>
+
+<aside class="side">
+  <a class="logo" href="https://brazilianbrown91-web.github.io/nawah-automation/"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#1f4bff"/><circle cx="20" cy="20" r="6" fill="#c6f432"/><circle cx="20" cy="20" r="12" fill="none" stroke="#fff" stroke-width="2.2" stroke-dasharray="4 4"/></svg> نواة · الموارد البشرية</a>
+  <div class="intro">
+    <h1>تسجيل موظف جديد</h1>
+    <p>خطوتين بس، والنظام يتكفّل بتجهيز كل شي قبل يومه الأول.</p>
+  </div>
+  <ol class="steps" id="steps" aria-label="مراحل التسجيل">
+    <li class="done"><span class="dot">✓</span><div><b>بيانات الموظف</b><small>الاسم والإيميل والوظيفة</small></div></li>
+    <li class="now" aria-current="step"><span class="dot">2</span><div><b>المباشرة والتجهيز</b><small>التاريخ والجهاز والمدير</small></div></li>
+    <li><span class="dot">3</span><div><b>بدء التجهيز</b><small>ترحيب، IT، ومتابعة</small></div></li>
+  </ol>
+  <a class="back" href="https://brazilianbrown91-web.github.io/nawah-automation/">← الرجوع لموقع الشركة</a>
+</aside>
+
+<main>
+  <div class="panel">
+    <div id="formView">
+      <div class="top"><h2>المباشرة والتجهيز</h2><span>الخطوة 2 من 2</span></div>
+      <div class="bar"><i style="width:100%"></i></div>
+
+      <form class="card" id="step2" novalidate>
+        <div class="summary">
+          <div class="head"><b>بيانات الموظف</b><a href="index.html">تعديل</a></div>
+          <dl id="summary"></dl>
+        </div>
+
+        <div class="grid">
+          <div class="f"><label for="start_date">تاريخ المباشرة</label><input id="start_date" name="start_date" type="date" required></div>
+          <div class="f"><label for="device">الجهاز المطلوب</label><select id="device" name="device" required></select></div>
+          <div class="f full"><label for="manager_email">إيميل المدير المباشر</label><input id="manager_email" name="manager_email" type="email" required dir="ltr"><span class="hint">يوصله إشعار بالمطلوب منه قبل المباشرة، وتذكير بعد أول أسبوع</span></div>
+          <div class="code">
+            <div class="f"><label for="access_code">رمز HR</label><input id="access_code" name="access_code" type="password" required autocomplete="off" dir="ltr"></div>
+            <p>البوابة لموظفي الموارد البشرية فقط. النظام يتحقق من الرمز قبل ما يسجّل الموظف.</p>
+          </div>
+        </div>
+        <div class="msg" id="msg" role="alert"></div>
+        <div class="actions">
+          <a class="btn ghost" href="index.html">→ رجوع</a>
+          <button class="btn" type="submit" id="sendBtn">تسجيل الموظف وبدء التجهيز</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="card success" id="done" role="status">
+      <div class="tick">✓</div>
+      <h2>تم تسجيل <span id="doneName"></span></h2>
+      <p style="color:var(--soft);margin:0">النظام بدأ يشتغل الحين:</p>
+      <ul>
+        <li>رسالة ترحيب للموظف بتفاصيل يومه الأول</li>
+        <li>إشعار للمدير المباشر بالمطلوب منه</li>
+        <li>قائمة تجهيز لفريق IT بانتظار تأكيدهم</li>
+        <li>تذكير بجلسة متابعة بعد أول أسبوع</li>
+      </ul>
+      <a class="btn" href="index.html">تسجيل موظف آخر</a>
+    </div>
+  </div>
+</main>
+
+<script>
+{
+  const WEBHOOK_URL = 'https://haiii2.app.n8n.cloud/webhook/new-employee';
+  const KEY = 'nawah_hr_employee';
+
+  let employee = null;
+  try { employee = JSON.parse(sessionStorage.getItem(KEY) || 'null'); } catch (e) {}
+  if (!employee || !employee.employee_name || !employee.employee_email) {
+    location.replace('index.html');
+  } else {
+    const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const rows = [['الاسم', employee.employee_name], ['الإيميل', employee.employee_email], ['المسمى الوظيفي', employee.job_title], ['القسم', employee.department]];
+    document.getElementById('summary').innerHTML = rows.map(([k, v]) => '<div><dt>' + k + '</dt><dd>' + esc(v || '-') + '</dd></div>').join('');
+
+    document.getElementById('device').innerHTML = '<option value="" disabled selected>اختر الجهاز...</option>' +
+      ['MacBook Pro', 'لابتوب Windows', 'لابتوب Linux', 'لا يحتاج جهاز'].map(d => '<option>' + d + '</option>').join('');
+
+    const d = new Date(); d.setDate(d.getDate() + 3);
+    const pad = n => String(n).padStart(2, '0');
+    const dateInput = document.getElementById('start_date');
+    dateInput.value = d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+    const t = new Date();
+    dateInput.min = t.getFullYear() + '-' + pad(t.getMonth() + 1) + '-' + pad(t.getDate());
+
+    const form = document.getElementById('step2');
+    const msg = document.getElementById('msg');
+    const btn = document.getElementById('sendBtn');
+    const showErr = (txt, el) => { msg.textContent = txt; msg.style.display = 'block'; if (el) { el.classList.add('bad'); el.focus(); } };
+    form.addEventListener('input', e => e.target.classList.remove('bad'));
+
+    form.addEventListener('submit', async e => {
+      e.preventDefault();
+      msg.style.display = 'none';
+      const missing = [...form.querySelectorAll('[required]')].find(el => !el.value.trim());
+      if (missing) return showErr('فضلاً عبّ كل الحقول.', missing);
+      const mgr = form.elements.manager_email;
+      if (!/^\S+@\S+\.\S+$/.test(mgr.value.trim())) return showErr('صيغة إيميل المدير غير صحيحة.', mgr);
+
+      const payload = { ...employee, ...Object.fromEntries(new FormData(form)) };
+      for (const k in payload) payload[k] = String(payload[k]).trim();
+
+      btn.disabled = true; btn.textContent = 'جاري التسجيل...';
+      try {
+        const res = await fetch(WEBHOOK_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+        const out = await res.json().catch(() => ({}));
+        if (res.status === 401) return showErr('رمز HR غير صحيح.', form.elements.access_code);
+        if (!res.ok || out.ok === false) throw new Error();
+        try { sessionStorage.removeItem(KEY); } catch (err) {}
+        document.getElementById('doneName').textContent = employee.employee_name;
+        document.getElementById('formView').style.display = 'none';
+        document.getElementById('done').style.display = 'block';
+        const steps = document.querySelectorAll('#steps li');
+        steps[1].className = 'done'; steps[1].querySelector('.dot').textContent = '✓';
+        steps[2].className = 'done'; steps[2].querySelector('.dot').textContent = '✓';
+      } catch (err) {
+        showErr('صار خطأ في الاتصال بالنظام، حاول مرة ثانية.');
+      } finally {
+        btn.disabled = false; btn.textContent = 'تسجيل الموظف وبدء التجهيز';
+      }
+    });
+  }
+}
+</script>
+</body>
+</html>
