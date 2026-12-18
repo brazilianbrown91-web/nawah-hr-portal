@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>تسجيل موظف جديد | بوابة الموظفين - نواة</title>
-<meta name="description" content="بوابة الموظفين الجدد في نواة: سجّل بياناتك وتابع حالة طلبك.">
+<title>بوابة الموظف الجديد | نواة - الموارد البشرية</title>
+<meta name="description" content="بوابة الموظف الجديد في نواة: سجّل بياناتك وتابع حالة طلبك.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 40 40%22%3E%3Crect width=%2240%22 height=%2240%22 rx=%2211%22 fill=%22%231f4bff%22/%3E%3Ccircle cx=%2220%22 cy=%2220%22 r=%227%22 fill=%22%23c6f432%22/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -15,76 +15,102 @@
 
 <header class="topbar">
   <div class="wrap">
-    <a class="logo" href="index.html"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#1f4bff"/><circle cx="20" cy="20" r="6" fill="#c6f432"/><circle cx="20" cy="20" r="12" fill="none" stroke="#fff" stroke-width="2.2" stroke-dasharray="4 4"/></svg> نواة <small>بوابة الموظفين</small></a>
-    <nav class="nav" aria-label="القائمة">
-      <a href="index.html" aria-current="page">تسجيل موظف جديد</a>
-      <a href="status.html">متابعة طلب</a>
-      <a href="hr.html">دخول الموارد البشرية</a>
-    </nav>
+    <span class="logo"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#1f4bff"/><circle cx="20" cy="20" r="6" fill="#c6f432"/><circle cx="20" cy="20" r="12" fill="none" stroke="#fff" stroke-width="2.2" stroke-dasharray="4 4"/></svg> نواة <small>الموارد البشرية</small></span>
+    <span class="secure"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>اتصال آمن · بياناتك تصل للموارد البشرية فقط</span></span>
   </div>
 </header>
 
 <section class="hero">
   <div class="wrap">
-    <h1>أهلاً بك في نواة 👋</h1>
-    <p>سجّل بياناتك الأساسية، وفريق الموارد البشرية يكمل إجراءات انضمامك ويجهّز لك كل شي قبل يومك الأول.</p>
+    <h1>بوابة الموظف الجديد</h1>
+    <p>سجّل بياناتك الأساسية، وتابع حالة طلبك لين يكتمل تجهيزك قبل يومك الأول.</p>
   </div>
 </section>
 
 <main class="wrap lift">
   <div class="layout">
     <div class="card">
-      <form id="reqForm" novalidate>
-        <h2 style="font-size:22px;margin-bottom:4px">بيانات الموظف</h2>
-        <p class="hint" style="margin:0 0 22px">كل الحقول مطلوبة</p>
-        <div class="grid">
-          <div class="f full"><label for="employee_name">الاسم الكامل</label><input id="employee_name" name="employee_name" required autocomplete="name"></div>
-          <div class="f full"><label for="employee_email">البريد الإلكتروني</label><input id="employee_email" name="employee_email" type="email" required dir="ltr" autocomplete="email"><span class="hint">يوصلك عليه رقم الطلب وكل التحديثات</span></div>
-          <div class="f"><label for="job_title">المسمى الوظيفي</label><input id="job_title" name="job_title" required placeholder="مثال: مطور Backend"></div>
-          <div class="f"><label for="department">القسم</label><select id="department" name="department" required></select></div>
-        </div>
-        <div class="msg" id="msg" role="alert"></div>
-        <div class="actions"><button class="btn" type="submit" id="sendBtn">إرسال الطلب</button></div>
-      </form>
-
-      <div class="result" id="result" hidden>
-        <div class="icon pending" aria-hidden="true">⏳</div>
-        <h2>طلبك قيد التنفيذ</h2>
-        <p>استلمنا بياناتك، وفريق الموارد البشرية بيكمل إجراءاتك. أرسلنا رقم الطلب على إيميلك.</p>
-        <div class="ref"><span id="refNo">-</span><button type="button" id="copyBtn">نسخ</button></div>
-        <ol class="track">
-          <li class="ok"><span class="dot">✓</span><div><b>تم استلام الطلب</b><small id="receivedAt"></small></div></li>
-          <li class="now"><span class="dot">2</span><div><b>قيد التنفيذ</b><small>مراجعة الموارد البشرية وتحديد المباشرة والتجهيز</small></div></li>
-          <li class="wait"><span class="dot">3</span><div><b>تم التنفيذ</b><small>يوصلك إيميل بتفاصيل يومك الأول</small></div></li>
-        </ol>
-        <div class="actions" style="justify-content:center"><a class="btn" id="trackLink" href="status.html">متابعة حالة الطلب</a></div>
+      <div class="seg" role="tablist" aria-label="نوع الخدمة">
+        <button type="button" role="tab" id="tabNew" aria-controls="newPane" aria-selected="true">طلب جديد</button>
+        <button type="button" role="tab" id="tabTrack" aria-controls="trackPane" aria-selected="false">متابعة طلب</button>
       </div>
+
+      <!-- طلب جديد -->
+      <section id="newPane" role="tabpanel" aria-labelledby="tabNew">
+        <form id="reqForm" novalidate>
+          <h2 style="font-size:22px;margin-bottom:4px">بيانات الموظف</h2>
+          <p class="hint" style="margin:0 0 22px">كل الحقول مطلوبة</p>
+          <div class="grid">
+            <div class="f full"><label for="employee_name">الاسم الكامل</label><input id="employee_name" name="employee_name" required autocomplete="name"></div>
+            <div class="f full"><label for="employee_email">البريد الإلكتروني</label><input id="employee_email" name="employee_email" type="email" required dir="ltr" autocomplete="email"><span class="hint">يوصلك عليه رقم الطلب وكل التحديثات</span></div>
+            <div class="f"><label for="job_title">المسمى الوظيفي</label><input id="job_title" name="job_title" required placeholder="مثال: مطور Backend"></div>
+            <div class="f"><label for="department">القسم</label><select id="department" name="department" required></select></div>
+          </div>
+          <div class="msg" id="msg" role="alert"></div>
+          <div class="actions"><button class="btn" type="submit" id="sendBtn">إرسال الطلب</button></div>
+        </form>
+
+        <div class="result" id="result" hidden>
+          <div class="icon pending" aria-hidden="true">⏳</div>
+          <h2>طلبك قيد التنفيذ</h2>
+          <p>استلمنا بياناتك، وفريق الموارد البشرية بيكمل إجراءاتك. أرسلنا رقم الطلب على إيميلك.</p>
+          <div class="ref"><span id="refNo">-</span><button type="button" id="copyBtn">نسخ</button></div>
+          <ol class="track">
+            <li class="ok"><span class="dot">✓</span><div><b>تم استلام الطلب</b><small id="receivedAt"></small></div></li>
+            <li class="now"><span class="dot">2</span><div><b>قيد التنفيذ</b><small>مراجعة الموارد البشرية وتحديد المباشرة والتجهيز</small></div></li>
+            <li class="wait"><span class="dot">3</span><div><b>تم التنفيذ</b><small>يوصلك إيميل بتفاصيل يومك الأول</small></div></li>
+          </ol>
+          <div class="actions" style="justify-content:center"><button class="btn" type="button" id="goTrack">متابعة حالة الطلب</button></div>
+        </div>
+      </section>
+
+      <!-- متابعة طلب -->
+      <section id="trackPane" role="tabpanel" aria-labelledby="tabTrack" hidden>
+        <form id="trackForm" novalidate>
+          <h2 style="font-size:22px;margin-bottom:4px">متابعة حالة الطلب</h2>
+          <p class="hint" style="margin:0 0 22px">اكتب رقم طلبك والإيميل اللي سجّلت فيه</p>
+          <div class="grid">
+            <div class="f"><label for="request_id">رقم الطلب</label><input id="request_id" name="request_id" required placeholder="EMP-000000-0000" dir="ltr" autocomplete="off"></div>
+            <div class="f"><label for="email">البريد الإلكتروني</label><input id="email" name="email" type="email" required dir="ltr" autocomplete="email"></div>
+          </div>
+          <div class="msg" id="tMsg" role="alert"></div>
+          <div class="actions"><button class="btn" type="submit" id="findBtn">عرض الحالة</button></div>
+        </form>
+        <div id="statusPanel" hidden aria-live="polite" style="margin-top:28px;border-top:1px solid var(--line);padding-top:24px"></div>
+      </section>
     </div>
 
     <aside class="card aside">
-      <h3>وش يصير بعد التسجيل؟</h3>
+      <h3>كيف يمشي طلبك؟</h3>
       <ol>
         <li><div><b>تسجّل بياناتك</b><small>وتستلم رقم طلب على إيميلك</small></div></li>
         <li><div><b>الموارد البشرية تراجع الطلب</b><small>وتحدد تاريخ المباشرة وجهازك ومديرك</small></div></li>
         <li><div><b>يتجهّز كل شي لك</b><small>الجهاز والحسابات والصلاحيات قبل وصولك</small></div></li>
-        <li><div><b>تتابع طلبك أول بأول</b><small>من صفحة «متابعة طلب» برقم الطلب وإيميلك</small></div></li>
+        <li><div><b>تتابع طلبك أول بأول</b><small>من تبويب «متابعة طلب» برقم الطلب وإيميلك</small></div></li>
       </ol>
     </aside>
   </div>
 </main>
 
-<footer class="foot">© 2026 نواة للحلول التقنية · <a href="https://brazilianbrown91-web.github.io/nawah-automation/">موقع الشركة</a> · شركة وهمية لعرض مشروع أتمتة على n8n</footer>
+<footer class="foot">© 2026 نواة للحلول التقنية · إدارة الموارد البشرية</footer>
 
 <script src="assets/portal.js"></script>
 <script>
 {
-  const form = document.getElementById('reqForm');
-  const msg = document.getElementById('msg');
-  const btn = document.getElementById('sendBtn');
-  fillSelect(form.elements.department, PORTAL.DEPARTMENTS, 'اختر القسم...');
+  const $ = id => document.getElementById(id);
+  const tabs = { new: [$('tabNew'), $('newPane')], track: [$('tabTrack'), $('trackPane')] };
+  const showTab = name => {
+    Object.entries(tabs).forEach(([k, [t, p]]) => { t.setAttribute('aria-selected', k === name); p.hidden = k !== name; });
+  };
+  $('tabNew').addEventListener('click', () => showTab('new'));
+  $('tabTrack').addEventListener('click', () => showTab('track'));
 
-  const showErr = (t, el) => { msg.textContent = t; msg.style.display = 'block'; if (el) { el.classList.add('bad'); el.focus(); } };
-  form.addEventListener('input', e => e.target.classList.remove('bad'));
+  const errorIn = box => (t, el) => { box.textContent = t; box.style.display = 'block'; if (el) { el.classList.add('bad'); el.focus(); } };
+  document.addEventListener('input', e => e.target.classList && e.target.classList.remove('bad'));
+
+  /* ---------- طلب جديد ---------- */
+  const form = $('reqForm'), msg = $('msg'), btn = $('sendBtn'), showErr = errorIn(msg);
+  fillSelect(form.elements.department, PORTAL.DEPARTMENTS, 'اختر القسم...');
 
   form.addEventListener('submit', async e => {
     e.preventDefault();
@@ -100,18 +126,59 @@
     if (!r.ok) return showErr('ما قدرنا نرسل الطلب الحين، حاول مرة ثانية بعد شوي.');
 
     const id = r.data.request_id;
-    document.getElementById('refNo').textContent = id;
-    document.getElementById('receivedAt').textContent = fmtDate(new Date().toISOString(), true);
-    document.getElementById('trackLink').href = 'status.html?id=' + encodeURIComponent(id);
-    try { sessionStorage.setItem('nawah_track_email', body.employee_email.trim()); } catch (err) {}
+    $('refNo').textContent = id;
+    $('receivedAt').textContent = fmtDate(new Date().toISOString(), true);
+    $('request_id').value = id;
+    $('email').value = body.employee_email.trim();
     form.hidden = true;
-    document.getElementById('result').hidden = false;
+    $('result').hidden = false;
     form.reset();
   });
 
-  document.getElementById('copyBtn').addEventListener('click', async e => {
-    try { await navigator.clipboard.writeText(document.getElementById('refNo').textContent); e.target.textContent = 'تم النسخ'; } catch (err) {}
+  $('copyBtn').addEventListener('click', async e => {
+    try { await navigator.clipboard.writeText($('refNo').textContent); e.target.textContent = 'تم النسخ'; } catch (err) {}
   });
+  $('goTrack').addEventListener('click', () => { showTab('track'); lookup(); });
+
+  /* ---------- متابعة طلب ---------- */
+  const tForm = $('trackForm'), tMsg = $('tMsg'), findBtn = $('findBtn'), panel = $('statusPanel'), tErr = errorIn(tMsg);
+
+  const render = q => {
+    const done = q.status === 'تم التنفيذ';
+    panel.innerHTML =
+      '<div class="panel-head"><h2>' + esc(q.employee_name) + '</h2>' + statusBadge(q.status) + '</div>' +
+      '<p class="sub">' + esc(q.request_id) + '</p>' +
+      '<ol class="track">' +
+        '<li class="ok"><span class="dot">✓</span><div><b>تم استلام الطلب</b><small>' + fmtDate(q.created_at, true) + '</small></div></li>' +
+        '<li class="' + (done ? 'ok' : 'now') + '"><span class="dot">' + (done ? '✓' : '2') + '</span><div><b>' + (done ? 'تمت مراجعة الموارد البشرية' : 'قيد التنفيذ') + '</b><small>' + (done ? 'تم تحديد المباشرة والتجهيز' : 'طلبك عند فريق الموارد البشرية الحين') + '</small></div></li>' +
+        '<li class="' + (done ? 'ok' : 'wait') + '"><span class="dot">' + (done ? '✓' : '3') + '</span><div><b>تم التنفيذ</b><small>' + (done ? fmtDate(q.completed_at, true) : 'بانتظار الموارد البشرية') + '</small></div></li>' +
+      '</ol>' +
+      '<dl class="details">' +
+        '<div><dt>المسمى الوظيفي</dt><dd>' + esc(q.job_title || '-') + '</dd></div>' +
+        '<div><dt>القسم</dt><dd>' + esc(q.department || '-') + '</dd></div>' +
+        (done ? '<div><dt>تاريخ المباشرة</dt><dd>' + fmtDate(q.start_date) + '</dd></div><div><dt>الجهاز</dt><dd>' + esc(q.device || '-') + '</dd></div>' : '') +
+      '</dl>' +
+      (done ? '<p class="empty">أرسلنا لك تفاصيل يومك الأول على إيميلك. نتطلع لشغلك معنا 🚀</p>' : '<p class="empty">يوصلك إيميل أول ما يتم تنفيذ طلبك.</p>');
+    panel.hidden = false;
+  };
+
+  const lookup = async () => {
+    tMsg.style.display = 'none'; panel.hidden = true;
+    const missing = [...tForm.querySelectorAll('[required]')].find(el => !el.value.trim());
+    if (missing) return tErr('اكتب رقم الطلب والإيميل.', missing);
+    if (!isEmail(tForm.elements.email.value)) return tErr('صيغة البريد الإلكتروني غير صحيحة.', tForm.elements.email);
+    findBtn.disabled = true; findBtn.textContent = 'جاري البحث...';
+    const r = await api('hr-status', { request_id: tForm.elements.request_id.value.trim(), email: tForm.elements.email.value.trim() });
+    findBtn.disabled = false; findBtn.textContent = 'عرض الحالة';
+    if (r.status === 404) return tErr('ما لقينا طلب بهذا الرقم والإيميل. تأكد من البيانات.');
+    if (!r.ok || !r.data.request) return tErr('ما قدرنا نجيب حالة الطلب الحين، حاول مرة ثانية.');
+    render(r.data.request);
+  };
+  tForm.addEventListener('submit', e => { e.preventDefault(); lookup(); });
+
+  /* رابط الإيميل: ?track=EMP-... يفتح المتابعة مباشرة */
+  const qs = new URLSearchParams(location.search);
+  if (qs.get('track')) { $('request_id').value = qs.get('track'); showTab('track'); $('email').focus(); }
 }
 </script>
 </body>

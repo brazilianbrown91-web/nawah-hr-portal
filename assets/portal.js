@@ -1,7 +1,6 @@
-/* بوابة الموظفين - نواة | إعدادات ودوال مشتركة بين كل الصفحات */
+/* نواة HR | إعدادات ودوال مشتركة بين صفحة الموظف وبوابة HR */
 const PORTAL = {
   API: 'https://haiii2.app.n8n.cloud/webhook',
-  COMPANY_SITE: 'https://brazilianbrown91-web.github.io/nawah-automation/',
   DEPARTMENTS: ['التطوير', 'التصميم UI/UX', 'الدعم الفني', 'البنية التحتية DevOps', 'إدارة المنتجات', 'المبيعات', 'الموارد البشرية'],
   DEVICES: ['MacBook Pro', 'لابتوب Windows', 'لابتوب Linux', 'لا يحتاج جهاز']
 };

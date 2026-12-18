@@ -1,4 +1,4 @@
-/* بوابة الموظفين - نواة | التنسيق المشترك */
+/* نواة HR | تنسيق صفحة الموظف */
 :root{
   --ink:#0f1720;--soft:#5b6673;--mute:#8b97a5;--line:#e3e7ec;--bg:#f3f6fb;--card:#fff;
   --brand:#1f4bff;--brand-d:#1638c9;--brand-t:#e8edff;--lime:#c6f432;
@@ -6,6 +6,7 @@
   --r:16px
 }
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 "IBM Plex Sans Arabic",Tahoma,sans-serif;min-height:100vh;display:flex;flex-direction:column}
 a{color:inherit}
@@ -107,3 +108,15 @@ input.bad,select.bad{border-color:var(--red);box-shadow:0 0 0 4px var(--red-t)}
   .nav a{padding:6px 10px;font-size:14px;white-space:nowrap}
   .hero{padding:24px 0 84px}
 }
+
+/* تبويب: طلب جديد / متابعة طلب */
+.seg{display:flex;gap:6px;background:var(--bg);padding:5px;border-radius:14px;margin-bottom:26px}
+.seg button{flex:1;border:0;background:transparent;font-family:inherit;font-size:16px;font-weight:600;color:var(--soft);padding:10px 14px;border-radius:10px;cursor:pointer;min-height:46px;white-space:nowrap}
+.seg button[aria-selected=true]{background:#fff;color:var(--ink);box-shadow:0 1px 4px rgba(15,23,32,.12)}
+.panel-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:4px}
+.panel-head h2{font-size:22px}
+.sub{color:var(--soft);direction:ltr;text-align:right;margin:0 0 6px;font-weight:600}
+.empty{text-align:center;color:var(--soft);padding:18px 0 4px}
+.secure{display:flex;align-items:center;gap:8px;color:#aeb8c4;font-size:14px}
+.secure svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2}
+@media(max-width:600px){.seg button{font-size:15px;padding:8px 6px}.secure span{display:none}}

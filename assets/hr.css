@@ -1,0 +1,101 @@
+/* نواة HR | تنسيق البوابة الداخلية للموارد البشرية */
+
+/* ---------- شاشة الدخول ---------- */
+.auth{flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);min-height:100vh}
+.auth-side{background:var(--ink);color:#fff;padding:48px;display:flex;flex-direction:column;justify-content:space-between;gap:32px;position:relative;overflow:hidden}
+.auth-side::after{content:"";position:absolute;width:420px;height:420px;border-radius:50%;border:2px dashed #243241;inset-inline-end:-160px;bottom:-160px}
+.auth-side .logo small{color:#aeb8c4}
+.auth-side h1{font-size:clamp(26px,3vw,34px);margin-bottom:10px}
+.auth-side p{color:#aeb8c4;margin:0;max-width:420px}
+.rules{list-style:none;padding:0;margin:28px 0 0;display:grid;gap:14px;position:relative;z-index:1}
+.rules li{display:grid;grid-template-columns:36px minmax(0,1fr);gap:12px;align-items:start;color:#d5dbe2;font-size:15px}
+.rules svg{width:36px;height:36px;padding:8px;border-radius:10px;background:#1b2530;stroke:var(--lime);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.rules b{display:block;color:#fff}
+.auth-side .legal{color:#6f7c8a;font-size:13px;position:relative;z-index:1}
+
+.auth-main{display:flex;align-items:center;justify-content:center;padding:40px 24px;background:var(--bg)}
+.auth-form{width:100%;max-width:420px}
+.auth-form .tag{display:inline-flex;align-items:center;gap:6px;background:var(--red-t);color:var(--red);font-size:13px;font-weight:600;padding:4px 12px;border-radius:99px;margin-bottom:16px}
+.auth-form h2{font-size:26px;margin-bottom:6px}
+.auth-form .lead{color:var(--soft);margin:0 0 26px}
+.auth-form .f{margin-bottom:16px}
+.pw{position:relative}
+.pw input{padding-inline-end:76px}
+.pw button{position:absolute;inset-inline-end:8px;top:50%;transform:translateY(-50%);border:0;background:var(--bg);color:var(--soft);font-family:inherit;font-size:13px;font-weight:600;border-radius:8px;padding:6px 10px;cursor:pointer}
+.auth-form .btn{width:100%;margin-top:8px}
+.auth-form .msg{margin:0 0 14px}
+.auth-foot{color:var(--mute);font-size:13px;margin-top:22px;text-align:center}
+
+/* ---------- واجهة النظام بعد الدخول ---------- */
+.appbar{background:var(--ink);color:#fff;position:sticky;top:0;z-index:10}
+.appbar .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:64px}
+.appbar .crumb{color:#aeb8c4;font-size:14px;border-inline-start:1px solid #2b3846;padding-inline-start:14px;margin-inline-start:4px}
+.me{display:flex;align-items:center;gap:12px}
+.avatar{width:38px;height:38px;border-radius:50%;background:var(--lime);color:var(--ink);display:grid;place-items:center;font-weight:700;flex:none}
+.me .who b{display:block;font-size:14px;line-height:1.3}
+.me .who small{color:#aeb8c4;font-size:12px}
+.me .out{border:1px solid #2b3846;background:transparent;color:#fff;font-family:inherit;font-size:14px;font-weight:600;border-radius:10px;padding:8px 14px;cursor:pointer;white-space:nowrap}
+.me .out:hover{background:#1b2530}
+
+.page{padding-top:28px;padding-bottom:56px;flex:1}
+.page-head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:20px}
+.page-head h1{font-size:26px}
+.page-head p{color:var(--soft);margin:4px 0 0}
+.session{color:var(--soft);font-size:13px;display:flex;align-items:center;gap:6px}
+.session::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--green)}
+
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-bottom:18px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px 20px}
+.stat span{color:var(--soft);font-size:14px}
+.stat b{display:block;font-size:32px;line-height:1.2;margin-top:4px}
+.stat.pending b{color:var(--amber)}
+.stat.done b{color:var(--green)}
+
+.filters{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.tabs{display:flex;gap:6px;background:var(--bg);padding:4px;border-radius:12px}
+.tabs button{white-space:nowrap;border:0;background:transparent;font-family:inherit;font-size:15px;font-weight:600;color:var(--soft);padding:8px 16px;border-radius:9px;cursor:pointer;min-height:40px}
+.tabs button[aria-selected=true]{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(15,23,32,.1)}
+.tabs i{font-style:normal;background:var(--line);border-radius:99px;padding:0 8px;font-size:12px;margin-inline-start:6px}
+.filters .tools{display:flex;gap:8px;align-items:center}
+.filters input{width:260px}
+
+table{width:100%;border-collapse:collapse}
+th{font-size:13px;color:var(--soft);font-weight:600;text-align:right;padding:10px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:14px 12px;border-bottom:1px solid var(--line);vertical-align:middle}
+tr:last-child td{border-bottom:0}
+td .who b{display:block}
+td .who small,td small{color:var(--soft);font-size:13px;direction:ltr;display:block;text-align:right}
+td.id{font-weight:600;direction:ltr;text-align:right;white-space:nowrap}
+.none{text-align:center;color:var(--soft);padding:36px 12px}
+
+.overlay{position:fixed;inset:0;background:rgba(15,23,32,.55);display:none;align-items:flex-start;justify-content:center;padding:40px 16px;overflow-y:auto;z-index:20}
+.overlay.open{display:flex}
+.modal{background:#fff;border-radius:20px;width:100%;max-width:620px;padding:28px;box-shadow:0 30px 80px rgba(0,0,0,.25)}
+.modal .mh{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:16px}
+.modal .mh h3{font-size:20px}
+.modal .x{border:0;background:var(--bg);width:40px;height:40px;border-radius:10px;font-size:20px;cursor:pointer;flex:none}
+.modal .details{margin-bottom:20px}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(120px);background:var(--ink);color:#fff;padding:14px 22px;border-radius:12px;font-weight:600;transition:transform .3s;z-index:30}
+.toast.show{transform:translateX(-50%) translateY(0)}
+
+@media(max-width:900px){
+  .auth{grid-template-columns:minmax(0,1fr)}
+  .auth-side{padding:28px 22px}
+  .auth-side .rules,.auth-side .legal{display:none}
+  .auth-side::after{display:none}
+}
+@media(max-width:760px){
+  .appbar .crumb,.me .who{display:none}
+  .page-head h1{font-size:22px}
+  .stats{gap:10px}
+  .stat{padding:12px}.stat b{font-size:24px}.stat span{font-size:12px}
+  .tabs{width:100%}.tabs button{flex:1;padding:8px 6px;font-size:14px}
+  .filters .tools{width:100%}
+  .filters input{width:auto;flex:1}
+  thead{display:none}
+  tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:14px 0;border-bottom:1px solid var(--line)}
+  td{border:0;padding:0}
+  td.id{grid-column:1/-1;font-size:13px;color:var(--soft)}
+  td.dept,td.date{display:none}
+  td.act{grid-row:2/4;grid-column:2;align-self:center}
+}
