@@ -3,79 +3,114 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>بيانات الموظف | بوابة الموظفين - نواة</title>
-<meta name="robots" content="noindex">
+<title>تسجيل موظف جديد | بوابة الموظفين - نواة</title>
+<meta name="description" content="بوابة الموظفين الجدد في نواة: سجّل بياناتك وتابع حالة طلبك.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 40 40%22%3E%3Crect width=%2240%22 height=%2240%22 rx=%2211%22 fill=%22%231f4bff%22/%3E%3Ccircle cx=%2220%22 cy=%2220%22 r=%227%22 fill=%22%23c6f432%22/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/hr.css">
+<link rel="stylesheet" href="assets/portal.css">
 </head>
 <body>
 
-<aside class="side">
-  <a class="logo" href="https://brazilianbrown91-web.github.io/nawah-automation/"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#1f4bff"/><circle cx="20" cy="20" r="6" fill="#c6f432"/><circle cx="20" cy="20" r="12" fill="none" stroke="#fff" stroke-width="2.2" stroke-dasharray="4 4"/></svg> نواة · الموارد البشرية</a>
-  <div class="intro">
-    <h1>تسجيل موظف جديد</h1>
-    <p>خطوتين بس، والنظام يتكفّل بتجهيز كل شي قبل يومه الأول.</p>
+<header class="topbar">
+  <div class="wrap">
+    <a class="logo" href="index.html"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#1f4bff"/><circle cx="20" cy="20" r="6" fill="#c6f432"/><circle cx="20" cy="20" r="12" fill="none" stroke="#fff" stroke-width="2.2" stroke-dasharray="4 4"/></svg> نواة <small>بوابة الموظفين</small></a>
+    <nav class="nav" aria-label="القائمة">
+      <a href="index.html" aria-current="page">تسجيل موظف جديد</a>
+      <a href="status.html">متابعة طلب</a>
+      <a href="hr.html">دخول الموارد البشرية</a>
+    </nav>
   </div>
-  <ol class="steps" aria-label="مراحل التسجيل">
-    <li class="now" aria-current="step"><span class="dot">1</span><div><b>بيانات الموظف</b><small>الاسم والإيميل والوظيفة</small></div></li>
-    <li><span class="dot">2</span><div><b>المباشرة والتجهيز</b><small>التاريخ والجهاز والمدير</small></div></li>
-    <li><span class="dot">3</span><div><b>بدء التجهيز</b><small>ترحيب، IT، ومتابعة</small></div></li>
-  </ol>
-  <a class="back" href="https://brazilianbrown91-web.github.io/nawah-automation/">← الرجوع لموقع الشركة</a>
-</aside>
+</header>
 
-<main>
-  <div class="panel">
-    <div class="top"><h2>بيانات الموظف</h2><span>الخطوة 1 من 2</span></div>
-    <div class="bar"><i style="width:50%"></i></div>
+<section class="hero">
+  <div class="wrap">
+    <h1>أهلاً بك في نواة 👋</h1>
+    <p>سجّل بياناتك الأساسية، وفريق الموارد البشرية يكمل إجراءات انضمامك ويجهّز لك كل شي قبل يومك الأول.</p>
+  </div>
+</section>
 
-    <form class="card" id="step1" novalidate>
-      <div class="grid">
-        <div class="f full"><label for="employee_name">الاسم الكامل</label><input id="employee_name" name="employee_name" required autocomplete="off"></div>
-        <div class="f full"><label for="employee_email">الإيميل الشخصي</label><input id="employee_email" name="employee_email" type="email" required dir="ltr" autocomplete="off"><span class="hint">ترسل عليه رسالة الترحيب وتفاصيل يومه الأول</span></div>
-        <div class="f"><label for="job_title">المسمى الوظيفي</label><input id="job_title" name="job_title" required placeholder="مثال: مطور Backend"></div>
-        <div class="f"><label for="department">القسم</label><select id="department" name="department" required></select></div>
+<main class="wrap lift">
+  <div class="layout">
+    <div class="card">
+      <form id="reqForm" novalidate>
+        <h2 style="font-size:22px;margin-bottom:4px">بيانات الموظف</h2>
+        <p class="hint" style="margin:0 0 22px">كل الحقول مطلوبة</p>
+        <div class="grid">
+          <div class="f full"><label for="employee_name">الاسم الكامل</label><input id="employee_name" name="employee_name" required autocomplete="name"></div>
+          <div class="f full"><label for="employee_email">البريد الإلكتروني</label><input id="employee_email" name="employee_email" type="email" required dir="ltr" autocomplete="email"><span class="hint">يوصلك عليه رقم الطلب وكل التحديثات</span></div>
+          <div class="f"><label for="job_title">المسمى الوظيفي</label><input id="job_title" name="job_title" required placeholder="مثال: مطور Backend"></div>
+          <div class="f"><label for="department">القسم</label><select id="department" name="department" required></select></div>
+        </div>
+        <div class="msg" id="msg" role="alert"></div>
+        <div class="actions"><button class="btn" type="submit" id="sendBtn">إرسال الطلب</button></div>
+      </form>
+
+      <div class="result" id="result" hidden>
+        <div class="icon pending" aria-hidden="true">⏳</div>
+        <h2>طلبك قيد التنفيذ</h2>
+        <p>استلمنا بياناتك، وفريق الموارد البشرية بيكمل إجراءاتك. أرسلنا رقم الطلب على إيميلك.</p>
+        <div class="ref"><span id="refNo">-</span><button type="button" id="copyBtn">نسخ</button></div>
+        <ol class="track">
+          <li class="ok"><span class="dot">✓</span><div><b>تم استلام الطلب</b><small id="receivedAt"></small></div></li>
+          <li class="now"><span class="dot">2</span><div><b>قيد التنفيذ</b><small>مراجعة الموارد البشرية وتحديد المباشرة والتجهيز</small></div></li>
+          <li class="wait"><span class="dot">3</span><div><b>تم التنفيذ</b><small>يوصلك إيميل بتفاصيل يومك الأول</small></div></li>
+        </ol>
+        <div class="actions" style="justify-content:center"><a class="btn" id="trackLink" href="status.html">متابعة حالة الطلب</a></div>
       </div>
-      <div class="msg" id="msg" role="alert"></div>
-      <div class="actions">
-        <a class="btn ghost" href="https://brazilianbrown91-web.github.io/nawah-automation/">إلغاء</a>
-        <button class="btn" type="submit">التالي: المباشرة والتجهيز ←</button>
-      </div>
-    </form>
+    </div>
+
+    <aside class="card aside">
+      <h3>وش يصير بعد التسجيل؟</h3>
+      <ol>
+        <li><div><b>تسجّل بياناتك</b><small>وتستلم رقم طلب على إيميلك</small></div></li>
+        <li><div><b>الموارد البشرية تراجع الطلب</b><small>وتحدد تاريخ المباشرة وجهازك ومديرك</small></div></li>
+        <li><div><b>يتجهّز كل شي لك</b><small>الجهاز والحسابات والصلاحيات قبل وصولك</small></div></li>
+        <li><div><b>تتابع طلبك أول بأول</b><small>من صفحة «متابعة طلب» برقم الطلب وإيميلك</small></div></li>
+      </ol>
+    </aside>
   </div>
 </main>
 
+<footer class="foot">© 2026 نواة للحلول التقنية · <a href="https://brazilianbrown91-web.github.io/nawah-automation/">موقع الشركة</a> · شركة وهمية لعرض مشروع أتمتة على n8n</footer>
+
+<script src="assets/portal.js"></script>
 <script>
 {
-  const KEY = 'nawah_hr_employee';
-  const departments = ['التطوير', 'التصميم UI/UX', 'الدعم الفني', 'البنية التحتية DevOps', 'إدارة المنتجات', 'المبيعات', 'الموارد البشرية'];
-  const form = document.getElementById('step1');
+  const form = document.getElementById('reqForm');
   const msg = document.getElementById('msg');
-
-  document.getElementById('department').innerHTML = '<option value="" disabled selected>اختر القسم...</option>' + departments.map(d => '<option>' + d + '</option>').join('');
-
-  let saved = {};
-  try { saved = JSON.parse(sessionStorage.getItem(KEY) || '{}'); } catch (e) {}
-  for (const [k, v] of Object.entries(saved)) { const el = form.elements[k]; if (el) el.value = v; }
+  const btn = document.getElementById('sendBtn');
+  fillSelect(form.elements.department, PORTAL.DEPARTMENTS, 'اختر القسم...');
 
   const showErr = (t, el) => { msg.textContent = t; msg.style.display = 'block'; if (el) { el.classList.add('bad'); el.focus(); } };
   form.addEventListener('input', e => e.target.classList.remove('bad'));
 
-  form.addEventListener('submit', e => {
+  form.addEventListener('submit', async e => {
     e.preventDefault();
     msg.style.display = 'none';
     const missing = [...form.querySelectorAll('[required]')].find(el => !el.value.trim());
     if (missing) return showErr('فضلاً عبّ كل الحقول.', missing);
-    const email = form.elements.employee_email;
-    if (!/^\S+@\S+\.\S+$/.test(email.value.trim())) return showErr('صيغة الإيميل غير صحيحة.', email);
+    if (!isEmail(form.elements.employee_email.value)) return showErr('صيغة البريد الإلكتروني غير صحيحة.', form.elements.employee_email);
 
-    const data = Object.fromEntries(new FormData(form));
-    for (const k in data) data[k] = data[k].trim();
-    try { sessionStorage.setItem(KEY, JSON.stringify(data)); } catch (err) {}
-    location.href = 'setup.html';
+    const body = Object.fromEntries(new FormData(form));
+    btn.disabled = true; btn.textContent = 'جاري الإرسال...';
+    const r = await api('hr-request', body);
+    btn.disabled = false; btn.textContent = 'إرسال الطلب';
+    if (!r.ok) return showErr('ما قدرنا نرسل الطلب الحين، حاول مرة ثانية بعد شوي.');
+
+    const id = r.data.request_id;
+    document.getElementById('refNo').textContent = id;
+    document.getElementById('receivedAt').textContent = fmtDate(new Date().toISOString(), true);
+    document.getElementById('trackLink').href = 'status.html?id=' + encodeURIComponent(id);
+    try { sessionStorage.setItem('nawah_track_email', body.employee_email.trim()); } catch (err) {}
+    form.hidden = true;
+    document.getElementById('result').hidden = false;
+    form.reset();
+  });
+
+  document.getElementById('copyBtn').addEventListener('click', async e => {
+    try { await navigator.clipboard.writeText(document.getElementById('refNo').textContent); e.target.textContent = 'تم النسخ'; } catch (err) {}
   });
 }
 </script>

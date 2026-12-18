@@ -1,0 +1,1368 @@
+{
+  "name": "بوابة الموظفين الجدد: الطلبات والتجهيز",
+  "nodes": [
+    {
+      "id": "64a79b9c-1754-440a-89bf-fb461838030f",
+      "name": "تقديم طلب موظف",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.3,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "hr-request",
+        "authentication": "none",
+        "responseMode": "responseNode",
+        "options": {
+          "allowedOrigins": "*",
+          "ignoreBots": true
+        }
+      },
+      "webhookId": "c9e91f12-58c4-4fe8-8871-e61e6776eb96"
+    },
+    {
+      "id": "b84f5ecc-b5ad-49c5-9295-86c7ccbc44dc",
+      "name": "تجهيز الطلب الجديد",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        272,
+        224
+      ],
+      "parameters": {
+        "mode": "manual",
+        "includeOtherFields": false,
+        "assignments": {
+          "assignments": [
+            {
+              "id": "q1",
+              "name": "request_id",
+              "value": "={{ 'EMP-' + $now.setZone('Asia/Riyadh').toFormat('yyMMdd') + '-' + Math.floor(1000 + Math.random() * 9000) }}",
+              "type": "string"
+            },
+            {
+              "id": "q2",
+              "name": "employee_name",
+              "value": "={{ ($json.body?.employee_name ?? '').trim() }}",
+              "type": "string"
+            },
+            {
+              "id": "q3",
+              "name": "employee_email",
+              "value": "={{ ($json.body?.employee_email ?? '').trim().toLowerCase() }}",
+              "type": "string"
+            },
+            {
+              "id": "q4",
+              "name": "job_title",
+              "value": "={{ ($json.body?.job_title ?? '').trim() }}",
+              "type": "string"
+            },
+            {
+              "id": "q5",
+              "name": "department",
+              "value": "={{ ($json.body?.department ?? '').trim() }}",
+              "type": "string"
+            },
+            {
+              "id": "q6",
+              "name": "created_at",
+              "value": "={{ $now.toISO() }}",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "46475956-55dd-4c29-b2d6-51367c2683e4",
+      "name": "البيانات مكتملة؟",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        496,
+        224
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.employee_name }}",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            },
+            {
+              "leftValue": "={{ $json.employee_email }}",
+              "operator": {
+                "type": "string",
+                "operation": "contains"
+              },
+              "rightValue": "@"
+            },
+            {
+              "leftValue": "={{ $json.department }}",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        }
+      }
+    },
+    {
+      "id": "bec502df-878e-45d5-82a3-245500d88ddc",
+      "name": "حفظ الطلب (قيد التنفيذ)",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        720,
+        128
+      ],
+      "parameters": {
+        "resource": "row",
+        "operation": "insert",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "xHcKmUv6pZJtmCqB",
+          "cachedResultName": "onboarding"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "employee_id": "={{ $json.request_id }}",
+            "employee_name": "={{ $json.employee_name }}",
+            "employee_email": "={{ $json.employee_email }}",
+            "job_title": "={{ $json.job_title }}",
+            "department": "={{ $json.department }}",
+            "status": "قيد التنفيذ",
+            "created_at": "={{ $json.created_at }}"
+          },
+          "schema": [
+            {
+              "id": "employee_id",
+              "displayName": "employee_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "employee_name",
+              "displayName": "employee_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "employee_email",
+              "displayName": "employee_email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "job_title",
+              "displayName": "job_title",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "department",
+              "displayName": "department",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "created_at",
+              "displayName": "created_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "canBeUsedToMatch": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "edbf3726-c01a-440e-9249-5af38dd0c1db",
+      "name": "رد: تم استلام الطلب",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        944,
+        128
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ ok: true, request_id: $('تجهيز الطلب الجديد').item.json.request_id, status: 'قيد التنفيذ' }) }}",
+        "options": {
+          "responseCode": 200
+        }
+      }
+    },
+    {
+      "id": "d4e231de-dbe9-4448-a0b2-7ec0f82fc459",
+      "name": "تأكيد استلام للموظف",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1168,
+        128
+      ],
+      "parameters": {
+        "resource": "message",
+        "operation": "send",
+        "sendTo": "={{ $('تجهيز الطلب الجديد').item.json.employee_email }}",
+        "subject": "=استلمنا طلبك رقم {{ $('تجهيز الطلب الجديد').item.json.request_id }} - قيد التنفيذ",
+        "emailType": "html",
+        "message": "=<div dir=\"rtl\" style=\"font-family:Tahoma,Arial;font-size:15px;line-height:1.9\"><p>أهلاً {{ $('تجهيز الطلب الجديد').item.json.employee_name }}،</p><p>استلمنا بياناتك، وطلبك الحين <b style=\"color:#b54708\">قيد التنفيذ</b> لدى إدارة الموارد البشرية.</p><p><b>رقم الطلب:</b> {{ $('تجهيز الطلب الجديد').item.json.request_id }}</p><p>تقدر تتابع حالة طلبك في أي وقت من هنا:<br><a href=\"https://brazilianbrown91-web.github.io/nawah-hr-portal/status.html?id={{ $('تجهيز الطلب الجديد').item.json.request_id }}\">متابعة الطلب</a></p><p>مع التحية،<br>إدارة الموارد البشرية - نواة</p></div>",
+        "options": {
+          "appendAttribution": false,
+          "senderName": "الموارد البشرية - نواة"
+        }
+      },
+      "onError": "continueRegularOutput",
+      "webhookId": "c6b6431a-6be2-4073-a276-c0f0f1ef0134"
+    },
+    {
+      "id": "671c01bc-2f8f-40bc-b3c6-f93edc4fbbd6",
+      "name": "رد: بيانات ناقصة",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        720,
+        320
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ ok: false, error: 'البيانات ناقصة' }) }}",
+        "options": {
+          "responseCode": 400
+        }
+      }
+    },
+    {
+      "id": "1a27e335-7aab-4e24-88d2-166b6d7e3314",
+      "name": "متابعة حالة طلب",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.3,
+      "position": [
+        0,
+        224
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "hr-status",
+        "authentication": "none",
+        "responseMode": "responseNode",
+        "options": {
+          "allowedOrigins": "*",
+          "ignoreBots": true
+        }
+      },
+      "webhookId": "3f3325ce-a50b-443a-b865-9f3c42f0acdc"
+    },
+    {
+      "id": "2700811a-ee20-4a38-a17c-732323945d4f",
+      "name": "البحث عن الطلب",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        272,
+        448
+      ],
+      "parameters": {
+        "resource": "row",
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "xHcKmUv6pZJtmCqB",
+          "cachedResultName": "onboarding"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "employee_id",
+              "condition": "eq",
+              "keyValue": "={{ ($json.body?.request_id ?? '').trim().toUpperCase() }}"
+            },
+            {
+              "keyName": "employee_email",
+              "condition": "eq",
+              "keyValue": "={{ ($json.body?.email ?? '').trim().toLowerCase() }}"
+            }
+          ]
+        },
+        "returnAll": false,
+        "limit": 1
+      },
+      "alwaysOutputData": true
+    },
+    {
+      "id": "e4d6fc26-24ab-4be0-aa77-eb1fe7ea4f76",
+      "name": "الطلب موجود؟",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        496,
+        448
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.employee_id }}",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        }
+      }
+    },
+    {
+      "id": "c0cd81dd-83e9-48eb-93e1-1e1f9c675171",
+      "name": "رد: حالة الطلب",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        720,
+        352
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ ok: true, request: { request_id: $json.employee_id, employee_name: $json.employee_name, job_title: $json.job_title, department: $json.department, status: $json.status, created_at: $json.created_at, start_date: $json.start_date, device: $json.device, completed_at: $json.completed_at } }) }}",
+        "options": {
+          "responseCode": 200
+        }
+      }
+    },
+    {
+      "id": "09153f1a-8501-46d4-befc-32ef9f35500b",
+      "name": "رد: الطلب غير موجود",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        720,
+        544
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ ok: false, error: 'not_found' }) }}",
+        "options": {
+          "responseCode": 404
+        }
+      }
+    },
+    {
+      "id": "f7d5b2ef-b05a-4f6a-9a24-05985d476a2a",
+      "name": "لوحة HR: جلب الطلبات",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.3,
+      "position": [
+        0,
+        448
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "hr-requests",
+        "authentication": "none",
+        "responseMode": "responseNode",
+        "options": {
+          "allowedOrigins": "*",
+          "ignoreBots": true
+        }
+      },
+      "webhookId": "e0fd72a3-8912-460f-a81d-204d4acd3fe0"
+    },
+    {
+      "id": "ae68e512-19fa-439c-b621-286721625621",
+      "name": "رمز HR صحيح؟ (القائمة)",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        272,
+        672
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.body?.access_code ?? '' }}",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              },
+              "rightValue": "YOUR_HR_CODE"
+            }
+          ],
+          "combinator": "and"
+        }
+      }
+    },
+    {
+      "id": "d5843255-15d8-43c5-8555-e41c0c8d5311",
+      "name": "جلب كل الطلبات",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        496,
+        576
+      ],
+      "parameters": {
+        "resource": "row",
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "xHcKmUv6pZJtmCqB",
+          "cachedResultName": "onboarding"
+        },
+        "returnAll": true,
+        "orderBy": true,
+        "orderByColumn": "createdAt",
+        "orderByDirection": "DESC"
+      },
+      "alwaysOutputData": true
+    },
+    {
+      "id": "0115775d-2711-472a-a85c-ff46b323b943",
+      "name": "تجميع الطلبات",
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        720,
+        576
+      ],
+      "parameters": {
+        "aggregate": "aggregateAllItemData",
+        "destinationFieldName": "requests"
+      }
+    },
+    {
+      "id": "a8788c37-b71e-4539-9b84-a26af73b4473",
+      "name": "رد: قائمة الطلبات",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        944,
+        576
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ ok: true, requests: $json.requests.filter(r => r.employee_id).map(r => ({ request_id: r.employee_id, employee_name: r.employee_name, employee_email: r.employee_email, job_title: r.job_title, department: r.department, status: r.status, created_at: r.created_at, start_date: r.start_date, device: r.device, manager_email: r.manager_email, hr_email: r.hr_email, completed_at: r.completed_at })) }) }}",
+        "options": {
+          "responseCode": 200
+        }
+      }
+    },
+    {
+      "id": "c436fddc-dcc0-435d-87f6-2ba30d21d4a2",
+      "name": "رد: رمز غير صحيح (القائمة)",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        496,
+        768
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ ok: false, error: 'unauthorized' }) }}",
+        "options": {
+          "responseCode": 401
+        }
+      }
+    },
+    {
+      "id": "cde942ca-4a8b-4599-9cd9-9643415999e3",
+      "name": "لوحة HR: تنفيذ طلب",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.3,
+      "position": [
+        0,
+        672
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "hr-complete",
+        "authentication": "none",
+        "responseMode": "responseNode",
+        "options": {
+          "allowedOrigins": "*",
+          "ignoreBots": true
+        }
+      },
+      "webhookId": "9e101d07-eefa-491f-9037-6a074b364c76"
+    },
+    {
+      "id": "2407191b-ffb1-4cdd-8de2-98de64ba9d7b",
+      "name": "رمز HR صحيح؟ (التنفيذ)",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        272,
+        992
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.body?.access_code ?? '' }}",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              },
+              "rightValue": "YOUR_HR_CODE"
+            }
+          ],
+          "combinator": "and"
+        }
+      }
+    },
+    {
+      "id": "7879c492-b781-4ba0-94f2-73b2bef6fc0e",
+      "name": "تحديث الطلب: تم التنفيذ",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        496,
+        896
+      ],
+      "parameters": {
+        "resource": "row",
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "xHcKmUv6pZJtmCqB",
+          "cachedResultName": "onboarding"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "employee_id",
+              "condition": "eq",
+              "keyValue": "={{ ($json.body?.request_id ?? '').trim() }}"
+            },
+            {
+              "keyName": "status",
+              "condition": "eq",
+              "keyValue": "قيد التنفيذ"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "start_date": "={{ $json.body.start_date }}",
+            "device": "={{ $json.body.device }}",
+            "manager_email": "={{ ($json.body.manager_email ?? '').trim().toLowerCase() }}",
+            "hr_email": "={{ ($json.body.hr_email ?? '').trim().toLowerCase() }}",
+            "status": "تم التنفيذ",
+            "completed_at": "={{ $now.toISO() }}"
+          },
+          "schema": [
+            {
+              "id": "start_date",
+              "displayName": "start_date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "device",
+              "displayName": "device",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "manager_email",
+              "displayName": "manager_email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "hr_email",
+              "displayName": "hr_email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "completed_at",
+              "displayName": "completed_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "canBeUsedToMatch": true
+            }
+          ]
+        }
+      },
+      "alwaysOutputData": true
+    },
+    {
+      "id": "b12c025a-69d8-4711-a4fe-418bcfb25cfb",
+      "name": "تم تحديث الطلب؟",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        720,
+        896
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.employee_id }}",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        }
+      }
+    },
+    {
+      "id": "3a1343ac-c7a2-4baf-b77f-e330c4180beb",
+      "name": "رد: تم التنفيذ",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        944,
+        800
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ ok: true, request_id: $json.employee_id, status: 'تم التنفيذ' }) }}",
+        "options": {
+          "responseCode": 200
+        }
+      }
+    },
+    {
+      "id": "457e3e28-34a3-47ff-9594-dfca70472ba6",
+      "name": "بيانات الموظف للتجهيز",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        800,
+        800
+      ],
+      "parameters": {
+        "mode": "manual",
+        "includeOtherFields": false,
+        "assignments": {
+          "assignments": [
+            {
+              "id": "e1",
+              "name": "employee_id",
+              "value": "={{ $json.employee_id }}",
+              "type": "string"
+            },
+            {
+              "id": "e2",
+              "name": "employee_name",
+              "value": "={{ $json.employee_name }}",
+              "type": "string"
+            },
+            {
+              "id": "e3",
+              "name": "employee_email",
+              "value": "={{ $json.employee_email }}",
+              "type": "string"
+            },
+            {
+              "id": "e4",
+              "name": "job_title",
+              "value": "={{ $json.job_title }}",
+              "type": "string"
+            },
+            {
+              "id": "e5",
+              "name": "department",
+              "value": "={{ $json.department }}",
+              "type": "string"
+            },
+            {
+              "id": "e6",
+              "name": "start_date",
+              "value": "={{ $('لوحة HR: تنفيذ طلب').item.json.body.start_date }}",
+              "type": "string"
+            },
+            {
+              "id": "e7",
+              "name": "start_date_ar",
+              "value": "={{ DateTime.fromISO($('لوحة HR: تنفيذ طلب').item.json.body.start_date).setLocale('ar').toFormat('cccc d LLLL yyyy') }}",
+              "type": "string"
+            },
+            {
+              "id": "e8",
+              "name": "device",
+              "value": "={{ $('لوحة HR: تنفيذ طلب').item.json.body.device }}",
+              "type": "string"
+            },
+            {
+              "id": "e9",
+              "name": "manager_email",
+              "value": "={{ $('لوحة HR: تنفيذ طلب').item.json.body.manager_email.trim().toLowerCase() }}",
+              "type": "string"
+            },
+            {
+              "id": "e10",
+              "name": "hr_email",
+              "value": "={{ $('لوحة HR: تنفيذ طلب').item.json.body.hr_email.trim().toLowerCase() }}",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "7f1f347b-4c98-4e7e-9f5c-ee6cf03e8608",
+      "name": "رد: الطلب غير موجود أو منفذ",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        944,
+        992
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ ok: false, error: 'not_found_or_done' }) }}",
+        "options": {
+          "responseCode": 404
+        }
+      }
+    },
+    {
+      "id": "57d02f0e-5508-47df-b329-4689f5e45a2b",
+      "name": "رد: رمز غير صحيح (التنفيذ)",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        496,
+        1088
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ ok: false, error: 'unauthorized' }) }}",
+        "options": {
+          "responseCode": 401
+        }
+      }
+    },
+    {
+      "id": "7f0aa898-ce05-4a25-a12e-bbc762e4baa5",
+      "name": "إشعار الموظف: تم التنفيذ",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1024,
+        800
+      ],
+      "parameters": {
+        "resource": "message",
+        "operation": "send",
+        "sendTo": "={{ $('بيانات الموظف للتجهيز').item.json.employee_email }}",
+        "subject": "=تم تنفيذ طلبك ✅ أهلاً بك في نواة يا {{ $('بيانات الموظف للتجهيز').item.json.employee_name }}",
+        "emailType": "html",
+        "message": "=<div dir=\"rtl\" style=\"font-family:Tahoma,Arial;font-size:15px;line-height:1.9\"><h2>أهلاً وسهلاً {{ $('بيانات الموظف للتجهيز').item.json.employee_name }} 🎉</h2><p>تم تنفيذ طلبك رقم <b>{{ $('بيانات الموظف للتجهيز').item.json.employee_id }}</b>، وسعداء بانضمامك لقسم <b>{{ $('بيانات الموظف للتجهيز').item.json.department }}</b> بمسمى <b>{{ $('بيانات الموظف للتجهيز').item.json.job_title }}</b>.</p><h3>يومك الأول</h3><ul><li><b>التاريخ:</b> {{ $('بيانات الموظف للتجهيز').item.json.start_date_ar }}</li><li><b>الحضور:</b> 9:00 صباحاً</li><li><b>جهازك:</b> {{ $('بيانات الموظف للتجهيز').item.json.device }}</li></ul><p>لا تنسى تجيب الهوية الوطنية لإكمال الإجراءات.</p><p>نتطلع لشغلك معنا 🚀<br>إدارة الموارد البشرية - نواة</p></div>",
+        "options": {
+          "appendAttribution": false,
+          "senderName": "الموارد البشرية - نواة"
+        }
+      },
+      "onError": "continueRegularOutput",
+      "webhookId": "e54f3ebf-0076-400b-86c1-6ec534954154"
+    },
+    {
+      "id": "4c594e95-9cc3-4dd4-b099-8a26180eae29",
+      "name": "إشعار المدير المباشر",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1248,
+        800
+      ],
+      "parameters": {
+        "resource": "message",
+        "operation": "send",
+        "sendTo": "={{ $('بيانات الموظف للتجهيز').item.json.manager_email }}",
+        "subject": "=موظف جديد في فريقك: {{ $('بيانات الموظف للتجهيز').item.json.employee_name }} - يباشر {{ $('بيانات الموظف للتجهيز').item.json.start_date }}",
+        "emailType": "html",
+        "message": "=<div dir=\"rtl\" style=\"font-family:Tahoma,Arial;font-size:14px;line-height:1.9\"><p>ينضم لفريقك <b>{{ $('بيانات الموظف للتجهيز').item.json.employee_name }}</b> ({{ $('بيانات الموظف للتجهيز').item.json.job_title }})، ويباشر يوم <b>{{ $('بيانات الموظف للتجهيز').item.json.start_date_ar }}</b>.</p><h3>المطلوب قبل يومه الأول</h3><ul><li>خطة أول أسبوع ومهام بداية</li><li>تعيين زميل مرافق (Buddy)</li><li>اجتماع تعارف مع الفريق</li></ul></div>",
+        "options": {
+          "appendAttribution": false,
+          "senderName": "الموارد البشرية - نواة",
+          "ccList": "={{ $('بيانات الموظف للتجهيز').item.json.hr_email }}"
+        }
+      },
+      "onError": "continueRegularOutput",
+      "webhookId": "3742e86d-4feb-4367-b783-25409e6f9835"
+    },
+    {
+      "id": "2a387d71-bc49-4459-8a29-09ae30b6e5ed",
+      "name": "قائمة التجهيز (بانتظار التأكيد)",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1472,
+        800
+      ],
+      "parameters": {
+        "resource": "message",
+        "operation": "sendAndWait",
+        "sendTo": "={{ $('بيانات الموظف للتجهيز').item.json.hr_email }}",
+        "subject": "=قائمة تجهيز {{ $('بيانات الموظف للتجهيز').item.json.employee_name }} - قبل {{ $('بيانات الموظف للتجهيز').item.json.start_date }}",
+        "message": "=الموظف: {{ $('بيانات الموظف للتجهيز').item.json.employee_name }} ({{ $('بيانات الموظف للتجهيز').item.json.job_title }} - {{ $('بيانات الموظف للتجهيز').item.json.department }})\nرقم الطلب: {{ $('بيانات الموظف للتجهيز').item.json.employee_id }}\nتاريخ المباشرة: {{ $('بيانات الموظف للتجهيز').item.json.start_date }}\n\nالمطلوب تجهيزه مع فريق IT:\n☐ الجهاز: {{ $('بيانات الموظف للتجهيز').item.json.device }}\n☐ إيميل الشركة\n☐ حساب Slack / Teams\n☐ صلاحيات الأنظمة حسب القسم\n☐ VPN وكلمة مرور Wi-Fi\n\nبعد ما يكتمل التجهيز اضغط الزر تحت، والنظام يبلّغ المدير تلقائياً.",
+        "responseType": "approval",
+        "approvalOptions": {
+          "values": {
+            "approvalType": "single",
+            "approveLabel": "تم التجهيز"
+          }
+        },
+        "options": {
+          "appendAttribution": false,
+          "limitWaitTime": {
+            "values": {
+              "limitType": "afterTimeInterval",
+              "resumeAmount": 5,
+              "resumeUnit": "days"
+            }
+          }
+        }
+      },
+      "webhookId": "0fd4923f-647c-4de3-becf-4971137b5414"
+    },
+    {
+      "id": "26594e7d-4691-4cc3-b827-31403bf7b866",
+      "name": "إشعار المدير: الجاهزية",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1696,
+        800
+      ],
+      "parameters": {
+        "resource": "message",
+        "operation": "send",
+        "sendTo": "={{ $('بيانات الموظف للتجهيز').item.json.manager_email }}",
+        "subject": "={{ $json.data?.approved ? 'جاهز للمباشرة' : 'تنبيه: التجهيز لم يكتمل' }} - {{ $('بيانات الموظف للتجهيز').item.json.employee_name }}",
+        "emailType": "html",
+        "message": "=<div dir=\"rtl\" style=\"font-family:Tahoma,Arial;font-size:14px;line-height:1.9\"><p>{{ $json.data?.approved ? 'اكتمل تجهيز الجهاز والحسابات، والموظف جاهز ليومه الأول.' : 'ما وصل تأكيد التجهيز خلال 5 أيام، تابع مع الموارد البشرية قبل يوم المباشرة.' }}</p></div>",
+        "options": {
+          "appendAttribution": false,
+          "senderName": "الموارد البشرية - نواة",
+          "ccList": "={{ $('بيانات الموظف للتجهيز').item.json.hr_email }}"
+        }
+      },
+      "onError": "continueRegularOutput",
+      "webhookId": "b20919da-1d11-4693-bc36-fc4aff4ae391"
+    },
+    {
+      "id": "b55c95ad-1d8c-444b-b357-4f8cbc10785a",
+      "name": "انتظار نهاية الأسبوع الأول",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.2,
+      "position": [
+        1920,
+        800
+      ],
+      "parameters": {
+        "resume": "specificTime",
+        "dateTime": "={{ DateTime.fromISO($('بيانات الموظف للتجهيز').item.json.start_date, { zone: 'Asia/Riyadh' }).plus({ days: 7 }).set({ hour: 9 }).toISO() }}"
+      },
+      "webhookId": "4a65fd7e-e65d-4139-b60c-ecd23fbe704e"
+    },
+    {
+      "id": "e1b4a28a-591a-43b5-aaa6-758471d9505b",
+      "name": "تذكير جلسة المتابعة",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        2144,
+        800
+      ],
+      "parameters": {
+        "resource": "message",
+        "operation": "send",
+        "sendTo": "={{ $('بيانات الموظف للتجهيز').item.json.manager_email }}",
+        "subject": "=خلص أسبوع {{ $('بيانات الموظف للتجهيز').item.json.employee_name }} الأول: وقت جلسة المتابعة",
+        "emailType": "html",
+        "message": "=<div dir=\"rtl\" style=\"font-family:Tahoma,Arial;font-size:14px;line-height:1.9\"><p>أكمل <b>{{ $('بيانات الموظف للتجهيز').item.json.employee_name }}</b> أسبوعه الأول. نقترح جلسة 1:1 لمدة 30 دقيقة:</p><ul><li>كيف كانت تجربتك في أول أسبوع؟</li><li>هل وصلت لكل الأدوات والصلاحيات؟</li><li>هل المهام والتوقعات واضحة؟</li></ul></div>",
+        "options": {
+          "appendAttribution": false,
+          "senderName": "الموارد البشرية - نواة",
+          "ccList": "={{ $('بيانات الموظف للتجهيز').item.json.hr_email }}"
+        }
+      },
+      "onError": "continueRegularOutput",
+      "webhookId": "4230c67b-d5aa-419b-b9ec-b989e6cee926"
+    },
+    {
+      "id": "7f8b6a7c-e8a3-4246-97f0-e9d11066092f",
+      "name": "Sticky Note a3b10d26",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        816,
+        1184
+      ],
+      "parameters": {
+        "content": "## بوابة الموظفين الجدد (نواة)\n**4 روابط Webhook تخدم 3 صفحات:**\n1. `hr-request`: الموظف يقدّم بياناته، ويُحفظ الطلب بحالة **قيد التنفيذ**\n2. `hr-status`: الموظف يتابع حالة طلبه برقم الطلب والإيميل\n3. `hr-requests`: لوحة HR تجيب كل الطلبات (برمز HR)\n4. `hr-complete`: HR ينفّذ الطلب، فتصير الحالة **تم التنفيذ** وتبدأ أتمتة التجهيز\n\n**رمز HR:** موجود في نودين «رمز HR صحيح؟». غيّره فيهم الاثنين.",
+        "color": 4,
+        "width": 600,
+        "height": 300
+      }
+    }
+  ],
+  "connections": {
+    "تقديم طلب موظف": {
+      "main": [
+        [
+          {
+            "node": "تجهيز الطلب الجديد",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "تجهيز الطلب الجديد": {
+      "main": [
+        [
+          {
+            "node": "البيانات مكتملة؟",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "البيانات مكتملة؟": {
+      "main": [
+        [
+          {
+            "node": "حفظ الطلب (قيد التنفيذ)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "رد: بيانات ناقصة",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "حفظ الطلب (قيد التنفيذ)": {
+      "main": [
+        [
+          {
+            "node": "رد: تم استلام الطلب",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "رد: تم استلام الطلب": {
+      "main": [
+        [
+          {
+            "node": "تأكيد استلام للموظف",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "متابعة حالة طلب": {
+      "main": [
+        [
+          {
+            "node": "البحث عن الطلب",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "البحث عن الطلب": {
+      "main": [
+        [
+          {
+            "node": "الطلب موجود؟",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "الطلب موجود؟": {
+      "main": [
+        [
+          {
+            "node": "رد: حالة الطلب",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "رد: الطلب غير موجود",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "لوحة HR: جلب الطلبات": {
+      "main": [
+        [
+          {
+            "node": "رمز HR صحيح؟ (القائمة)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "رمز HR صحيح؟ (القائمة)": {
+      "main": [
+        [
+          {
+            "node": "جلب كل الطلبات",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "رد: رمز غير صحيح (القائمة)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "جلب كل الطلبات": {
+      "main": [
+        [
+          {
+            "node": "تجميع الطلبات",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "تجميع الطلبات": {
+      "main": [
+        [
+          {
+            "node": "رد: قائمة الطلبات",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "لوحة HR: تنفيذ طلب": {
+      "main": [
+        [
+          {
+            "node": "رمز HR صحيح؟ (التنفيذ)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "رمز HR صحيح؟ (التنفيذ)": {
+      "main": [
+        [
+          {
+            "node": "تحديث الطلب: تم التنفيذ",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "رد: رمز غير صحيح (التنفيذ)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "تحديث الطلب: تم التنفيذ": {
+      "main": [
+        [
+          {
+            "node": "تم تحديث الطلب؟",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "تم تحديث الطلب؟": {
+      "main": [
+        [
+          {
+            "node": "رد: تم التنفيذ",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "رد: الطلب غير موجود أو منفذ",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "رد: تم التنفيذ": {
+      "main": [
+        [
+          {
+            "node": "بيانات الموظف للتجهيز",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "بيانات الموظف للتجهيز": {
+      "main": [
+        [
+          {
+            "node": "إشعار الموظف: تم التنفيذ",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "إشعار الموظف: تم التنفيذ": {
+      "main": [
+        [
+          {
+            "node": "إشعار المدير المباشر",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "إشعار المدير المباشر": {
+      "main": [
+        [
+          {
+            "node": "قائمة التجهيز (بانتظار التأكيد)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "قائمة التجهيز (بانتظار التأكيد)": {
+      "main": [
+        [
+          {
+            "node": "إشعار المدير: الجاهزية",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "إشعار المدير: الجاهزية": {
+      "main": [
+        [
+          {
+            "node": "انتظار نهاية الأسبوع الأول",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "انتظار نهاية الأسبوع الأول": {
+      "main": [
+        [
+          {
+            "node": "تذكير جلسة المتابعة",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "timezone": "Asia/Riyadh",
+    "executionOrder": "v1"
+  },
+  "nodeGroups": [
+    {
+      "id": "4789b1b7-6034-40c4-bf4c-5a24270c491e",
+      "name": "1. تقديم الطلب",
+      "nodeNames": [
+        "تجهيز الطلب الجديد",
+        "البيانات مكتملة؟",
+        "حفظ الطلب (قيد التنفيذ)",
+        "رد: تم استلام الطلب",
+        "تأكيد استلام للموظف",
+        "رد: بيانات ناقصة"
+      ],
+      "description": "يحفظ بيانات الموظف بحالة قيد التنفيذ ويرسل له رقم الطلب ورابط المتابعة"
+    },
+    {
+      "id": "b67003e3-8b76-49e1-a18b-506587619788",
+      "name": "2. متابعة الحالة",
+      "nodeNames": [
+        "البحث عن الطلب",
+        "الطلب موجود؟",
+        "رد: حالة الطلب",
+        "رد: الطلب غير موجود"
+      ],
+      "description": "يبحث عن الطلب برقمه وإيميل الموظف ويرجّع حالته"
+    },
+    {
+      "id": "10c190d7-5edc-4028-9f48-f983066d841e",
+      "name": "3. قائمة طلبات HR",
+      "nodeNames": [
+        "رمز HR صحيح؟ (القائمة)",
+        "جلب كل الطلبات",
+        "تجميع الطلبات",
+        "رد: قائمة الطلبات",
+        "رد: رمز غير صحيح (القائمة)"
+      ],
+      "description": "يتحقق من رمز HR ويرجّع كل الطلبات للوحة"
+    },
+    {
+      "id": "e8368242-2fab-4f39-992b-62edf67fd0c9",
+      "name": "4. تنفيذ الطلب",
+      "nodeNames": [
+        "رمز HR صحيح؟ (التنفيذ)",
+        "تحديث الطلب: تم التنفيذ",
+        "تم تحديث الطلب؟",
+        "رد: تم التنفيذ",
+        "رد: الطلب غير موجود أو منفذ",
+        "رد: رمز غير صحيح (التنفيذ)"
+      ],
+      "description": "يتحقق من الرمز ويحدّث الطلب إلى تم التنفيذ مع بيانات المباشرة والتجهيز"
+    },
+    {
+      "id": "e5d20b06-1e6a-45bd-b987-b8b7282ae005",
+      "name": "5. أتمتة التجهيز",
+      "nodeNames": [
+        "بيانات الموظف للتجهيز",
+        "إشعار الموظف: تم التنفيذ",
+        "إشعار المدير المباشر",
+        "قائمة التجهيز (بانتظار التأكيد)",
+        "إشعار المدير: الجاهزية",
+        "انتظار نهاية الأسبوع الأول",
+        "تذكير جلسة المتابعة"
+      ],
+      "description": "ترحيب الموظف، إشعار المدير، قائمة التجهيز بزر تأكيد، ثم متابعة بعد أسبوع"
+    }
+  ],
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
+}

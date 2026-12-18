@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>لوحة الموارد البشرية | بوابة الموظفين - نواة</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 40 40%22%3E%3Crect width=%2240%22 height=%2240%22 rx=%2211%22 fill=%22%231f4bff%22/%3E%3Ccircle cx=%2220%22 cy=%2220%22 r=%227%22 fill=%22%23c6f432%22/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/portal.css">
+<style>
+.login{max-width:440px;margin:0 auto}
+.login .lock{width:56px;height:56px;border-radius:16px;background:var(--brand-t);display:grid;place-items:center;margin-bottom:16px}
+.login .lock svg{width:28px;height:28px;stroke:var(--brand);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.login h2{font-size:22px;margin-bottom:4px}
+.login .btn{width:100%;margin-top:18px}
+
+.bar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.bar h2{font-size:22px}
+.bar .tools{display:flex;gap:8px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-bottom:18px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px 20px}
+.stat span{color:var(--soft);font-size:14px}
+.stat b{display:block;font-size:32px;line-height:1.2;margin-top:4px}
+.stat.pending b{color:var(--amber)}
+.stat.done b{color:var(--green)}
+
+.filters{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.tabs{display:flex;gap:6px;background:var(--bg);padding:4px;border-radius:12px}
+.tabs button{white-space:nowrap;border:0;background:transparent;font-family:inherit;font-size:15px;font-weight:600;color:var(--soft);padding:8px 16px;border-radius:9px;cursor:pointer;min-height:40px}
+.tabs button[aria-selected=true]{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(15,23,32,.1)}
+.tabs i{font-style:normal;background:var(--line);border-radius:99px;padding:0 8px;font-size:12px;margin-inline-start:6px}
+.filters input{max-width:280px}
+
+table{width:100%;border-collapse:collapse}
+th{font-size:13px;color:var(--soft);font-weight:600;text-align:right;padding:10px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:14px 12px;border-bottom:1px solid var(--line);vertical-align:middle}
+tr:last-child td{border-bottom:0}
+td .who b{display:block}
+td .who small,td small{color:var(--soft);font-size:13px;direction:ltr;display:block;text-align:right}
+td.id{font-weight:600;direction:ltr;text-align:right;white-space:nowrap}
+.none{text-align:center;color:var(--soft);padding:36px 12px}
+
+.overlay{position:fixed;inset:0;background:rgba(15,23,32,.55);display:none;align-items:flex-start;justify-content:center;padding:40px 16px;overflow-y:auto;z-index:20}
+.overlay.open{display:flex}
+.modal{background:#fff;border-radius:20px;width:100%;max-width:620px;padding:28px;box-shadow:0 30px 80px rgba(0,0,0,.25)}
+.modal .mh{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:16px}
+.modal .mh h3{font-size:20px}
+.modal .x{border:0;background:var(--bg);width:40px;height:40px;border-radius:10px;font-size:20px;cursor:pointer;flex:none}
+.modal .details{margin-bottom:20px}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(120px);background:var(--ink);color:#fff;padding:14px 22px;border-radius:12px;font-weight:600;transition:transform .3s;z-index:30}
+.toast.show{transform:translateX(-50%) translateY(0)}
+
+@media(max-width:760px){
+  .stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+  .stat{padding:12px}.stat b{font-size:24px}.stat span{font-size:12px}
+  .tabs{width:100%}.tabs button{flex:1;padding:8px 6px;font-size:14px}
+  .filters input{max-width:none}
+  thead{display:none}
+  tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:14px 0;border-bottom:1px solid var(--line)}
+  td{border:0;padding:0}
+  td.id{grid-column:1/-1;font-size:13px;color:var(--soft)}
+  td.dept,td.date{display:none}
+  td.act{grid-row:2/4;grid-column:2;align-self:center}
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="logo" href="index.html"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#1f4bff"/><circle cx="20" cy="20" r="6" fill="#c6f432"/><circle cx="20" cy="20" r="12" fill="none" stroke="#fff" stroke-width="2.2" stroke-dasharray="4 4"/></svg> نواة <small>بوابة الموظفين</small></a>
+    <nav class="nav" aria-label="القائمة">
+      <a href="index.html">تسجيل موظف جديد</a>
+      <a href="status.html">متابعة طلب</a>
+      <a href="hr.html" aria-current="page">دخول الموارد البشرية</a>
+    </nav>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="wrap">
+    <h1>لوحة الموارد البشرية</h1>
+    <p>راجع طلبات الموظفين الجدد، وحدد المباشرة والتجهيز، والنظام يكمل الباقي تلقائياً.</p>
+  </div>
+</section>
+
+<main class="wrap lift">
+  <form class="card login" id="loginView" novalidate hidden>
+    <div class="lock"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></div>
+    <h2>دخول الموارد البشرية</h2>
+    <p class="hint" style="margin:0 0 18px">هذي الصفحة لموظفي الموارد البشرية فقط.</p>
+    <div class="f"><label for="code">رمز الدخول</label><input id="code" type="password" required autocomplete="off" dir="ltr"></div>
+    <div class="msg" id="loginMsg" role="alert"></div>
+    <button class="btn" type="submit" id="loginBtn">دخول</button>
+  </form>
+
+  <div id="dashView" hidden>
+    <div class="card">
+      <div class="bar">
+        <h2>طلبات الموظفين الجدد</h2>
+        <div class="tools">
+          <button class="btn ghost sm" type="button" id="refreshBtn">تحديث</button>
+          <button class="btn ghost sm" type="button" id="logoutBtn">تسجيل خروج</button>
+        </div>
+      </div>
+      <div class="stats">
+        <div class="stat"><span>الإجمالي</span><b id="sTotal">0</b></div>
+        <div class="stat pending"><span>قيد التنفيذ</span><b id="sPending">0</b></div>
+        <div class="stat done"><span>تم التنفيذ</span><b id="sDone">0</b></div>
+      </div>
+      <div class="filters">
+        <div class="tabs" role="tablist">
+          <button type="button" role="tab" data-tab="pending" aria-selected="true">قيد التنفيذ<i id="tPending">0</i></button>
+          <button type="button" role="tab" data-tab="done" aria-selected="false">تم التنفيذ<i id="tDone">0</i></button>
+          <button type="button" role="tab" data-tab="all" aria-selected="false">الكل</button>
+        </div>
+        <input id="q" type="search" placeholder="بحث بالاسم أو رقم الطلب" aria-label="بحث">
+      </div>
+      <table>
+        <thead><tr><th>رقم الطلب</th><th>الموظف</th><th>القسم</th><th>تاريخ الطلب</th><th>الحالة</th><th></th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+  </div>
+</main>
+
+<div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+  <div class="modal" id="modal"></div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<footer class="foot">© 2026 نواة للحلول التقنية · <a href="https://brazilianbrown91-web.github.io/nawah-automation/">موقع الشركة</a> · شركة وهمية لعرض مشروع أتمتة على n8n</footer>
+
+<script src="assets/portal.js"></script>
+<script>
+{
+  const CODE_KEY = 'nawah_hr_code';
+  const HR_EMAIL_KEY = 'nawah_hr_email';
+  const $ = id => document.getElementById(id);
+  let code = '';
+  let all = [];
+  let tab = 'pending';
+
+  const store = {
+    get: (k, s) => { try { return (s ? sessionStorage : localStorage).getItem(k) || ''; } catch (e) { return ''; } },
+    set: (k, v, s) => { try { (s ? sessionStorage : localStorage).setItem(k, v); } catch (e) {} },
+    del: (k, s) => { try { (s ? sessionStorage : localStorage).removeItem(k); } catch (e) {} }
+  };
+
+  const toast = t => { const el = $('toast'); el.textContent = t; el.classList.add('show'); setTimeout(() => el.classList.remove('show'), 2600); };
+
+  const showLogin = err => {
+    $('dashView').hidden = true; $('loginView').hidden = false;
+    if (err) { $('loginMsg').textContent = err; $('loginMsg').style.display = 'block'; }
+    $('code').focus();
+  };
+
+  const load = async () => {
+    const r = await api('hr-requests', { access_code: code });
+    if (r.status === 401) { store.del(CODE_KEY, true); return showLogin('رمز الدخول غير صحيح.'); }
+    if (!r.ok) { toast('ما قدرنا نجيب الطلبات، حاول مرة ثانية'); return false; }
+    all = r.data.requests || [];
+    store.set(CODE_KEY, code, true);
+    $('loginView').hidden = true; $('dashView').hidden = false;
+    render();
+    return true;
+  };
+
+  const render = () => {
+    const pending = all.filter(x => x.status !== 'تم التنفيذ');
+    const done = all.filter(x => x.status === 'تم التنفيذ');
+    $('sTotal').textContent = all.length; $('sPending').textContent = pending.length; $('sDone').textContent = done.length;
+    $('tPending').textContent = pending.length; $('tDone').textContent = done.length;
+    const q = $('q').value.trim().toLowerCase();
+    const list = (tab === 'pending' ? pending : tab === 'done' ? done : all)
+      .filter(x => !q || (x.employee_name || '').toLowerCase().includes(q) || (x.request_id || '').toLowerCase().includes(q));
+    $('rows').innerHTML = list.length ? list.map(x =>
+      '<tr>' +
+        '<td class="id">' + esc(x.request_id) + '</td>' +
+        '<td><div class="who"><b>' + esc(x.employee_name) + '</b><small>' + esc(x.employee_email) + '</small></div></td>' +
+        '<td class="dept">' + esc(x.department) + '<small>' + esc(x.job_title) + '</small></td>' +
+        '<td class="date">' + fmtDate(x.created_at) + '</td>' +
+        '<td>' + statusBadge(x.status) + '</td>' +
+        '<td class="act">' + (x.status === 'تم التنفيذ'
+          ? '<button class="btn ghost sm" data-view="' + esc(x.request_id) + '">عرض</button>'
+          : '<button class="btn sm" data-do="' + esc(x.request_id) + '">تنفيذ الطلب</button>') + '</td>' +
+      '</tr>').join('')
+      : '<tr><td colspan="6" class="none">' + (tab === 'pending' ? 'ما فيه طلبات قيد التنفيذ 🎉' : 'ما فيه طلبات') + '</td></tr>';
+  };
+
+  const openModal = html => { $('modal').innerHTML = html; $('overlay').classList.add('open'); document.body.style.overflow = 'hidden'; const f = $('modal').querySelector('input,select,button'); if (f) f.focus(); };
+  const closeModal = () => { $('overlay').classList.remove('open'); document.body.style.overflow = ''; };
+
+  const summary = x =>
+    '<dl class="details">' +
+      '<div><dt>الموظف</dt><dd>' + esc(x.employee_name) + '</dd></div>' +
+      '<div><dt>الإيميل</dt><dd dir="ltr" style="text-align:right">' + esc(x.employee_email) + '</dd></div>' +
+      '<div><dt>المسمى الوظيفي</dt><dd>' + esc(x.job_title) + '</dd></div>' +
+      '<div><dt>القسم</dt><dd>' + esc(x.department) + '</dd></div>' +
+    '</dl>';
+
+  const openExecute = id => {
+    const x = all.find(r => r.request_id === id); if (!x) return;
+    openModal(
+      '<div class="mh"><div><h3 id="mTitle">تنفيذ الطلب</h3><small class="hint" dir="ltr">' + esc(x.request_id) + '</small></div><button class="x" type="button" data-close aria-label="إغلاق">×</button></div>' +
+      summary(x) +
+      '<form id="doForm" novalidate><div class="grid">' +
+        '<div class="f"><label for="start_date">تاريخ المباشرة</label><input id="start_date" name="start_date" type="date" required min="' + todayISO() + '" value="' + todayISO(3) + '"></div>' +
+        '<div class="f"><label for="device">الجهاز المطلوب</label><select id="device" name="device" required></select></div>' +
+        '<div class="f full"><label for="manager_email">إيميل المدير المباشر</label><input id="manager_email" name="manager_email" type="email" required dir="ltr"></div>' +
+        '<div class="f full"><label for="hr_email">إيميلك (مسؤول الموارد البشرية)</label><input id="hr_email" name="hr_email" type="email" required dir="ltr" value="' + esc(store.get(HR_EMAIL_KEY)) + '"><span class="hint">توصلك قائمة التجهيز للتأكيد، ونسخة من إشعارات المدير</span></div>' +
+      '</div><div class="msg" id="doMsg" role="alert"></div>' +
+      '<div class="actions"><button class="btn" type="submit" id="doBtn">تأكيد التنفيذ</button><button class="btn ghost" type="button" data-close>إلغاء</button></div></form>'
+    );
+    fillSelect($('device'), PORTAL.DEVICES, 'اختر الجهاز...');
+    $('doForm').addEventListener('submit', async e => {
+      e.preventDefault();
+      const f = e.target, m = $('doMsg');
+      const err = (t, el) => { m.textContent = t; m.style.display = 'block'; if (el) { el.classList.add('bad'); el.focus(); } };
+      m.style.display = 'none';
+      const missing = [...f.querySelectorAll('[required]')].find(el => !el.value.trim());
+      if (missing) return err('فضلاً عبّ كل الحقول.', missing);
+      if (!isEmail(f.manager_email.value)) return err('صيغة إيميل المدير غير صحيحة.', f.manager_email);
+      if (!isEmail(f.hr_email.value)) return err('صيغة إيميلك غير صحيحة.', f.hr_email);
+      const b = $('doBtn'); b.disabled = true; b.textContent = 'جاري التنفيذ...';
+      const r = await api('hr-complete', { access_code: code, request_id: x.request_id, start_date: f.start_date.value, device: f.device.value, manager_email: f.manager_email.value.trim(), hr_email: f.hr_email.value.trim() });
+      b.disabled = false; b.textContent = 'تأكيد التنفيذ';
+      if (r.status === 401) { closeModal(); store.del(CODE_KEY, true); return showLogin('انتهت الجلسة، سجّل دخولك مرة ثانية.'); }
+      if (r.status === 404) return err('هذا الطلب منفّذ مسبقاً أو غير موجود. حدّث القائمة.');
+      if (!r.ok) return err('ما قدرنا ننفذ الطلب الحين، حاول مرة ثانية.');
+      store.set(HR_EMAIL_KEY, f.hr_email.value.trim());
+      closeModal();
+      toast('تم تنفيذ طلب ' + x.employee_name);
+      await load();
+    });
+  };
+
+  const openView = id => {
+    const x = all.find(r => r.request_id === id); if (!x) return;
+    openModal(
+      '<div class="mh"><div><h3 id="mTitle">تفاصيل الطلب</h3><small class="hint" dir="ltr">' + esc(x.request_id) + '</small></div><button class="x" type="button" data-close aria-label="إغلاق">×</button></div>' +
+      summary(x) +
+      '<dl class="details">' +
+        '<div><dt>تاريخ المباشرة</dt><dd>' + fmtDate(x.start_date) + '</dd></div>' +
+        '<div><dt>الجهاز</dt><dd>' + esc(x.device || '-') + '</dd></div>' +
+        '<div><dt>المدير المباشر</dt><dd dir="ltr" style="text-align:right">' + esc(x.manager_email || '-') + '</dd></div>' +
+        '<div><dt>نفّذه</dt><dd dir="ltr" style="text-align:right">' + esc(x.hr_email || '-') + '</dd></div>' +
+        '<div><dt>تاريخ الطلب</dt><dd>' + fmtDate(x.created_at, true) + '</dd></div>' +
+        '<div><dt>تاريخ التنفيذ</dt><dd>' + fmtDate(x.completed_at, true) + '</dd></div>' +
+      '</dl><div class="actions"><button class="btn ghost" type="button" data-close>إغلاق</button></div>'
+    );
+  };
+
+  $('loginView').addEventListener('submit', async e => {
+    e.preventDefault();
+    $('loginMsg').style.display = 'none';
+    code = $('code').value.trim();
+    if (!code) return showLogin('اكتب رمز الدخول.');
+    const b = $('loginBtn'); b.disabled = true; b.textContent = 'جاري التحقق...';
+    await load();
+    b.disabled = false; b.textContent = 'دخول';
+  });
+
+  $('refreshBtn').addEventListener('click', async e => { e.target.disabled = true; if (await load()) toast('تم تحديث القائمة'); e.target.disabled = false; });
+  $('logoutBtn').addEventListener('click', () => { store.del(CODE_KEY, true); code = ''; all = []; $('code').value = ''; showLogin(); });
+  $('q').addEventListener('input', render);
+  document.querySelector('.tabs').addEventListener('click', e => {
+    const t = e.target.closest('[data-tab]'); if (!t) return;
+    tab = t.dataset.tab;
+    document.querySelectorAll('.tabs [data-tab]').forEach(b => b.setAttribute('aria-selected', b === t));
+    render();
+  });
+  $('rows').addEventListener('click', e => {
+    const d = e.target.closest('[data-do]'), v = e.target.closest('[data-view]');
+    if (d) openExecute(d.dataset.do);
+    if (v) openView(v.dataset.view);
+  });
+  $('overlay').addEventListener('click', e => { if (e.target.id === 'overlay' || e.target.closest('[data-close]')) closeModal(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+
+  code = store.get(CODE_KEY, true);
+  if (code) load(); else showLogin();
+}
+</script>
+</body>
+</html>

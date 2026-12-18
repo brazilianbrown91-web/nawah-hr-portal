@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>متابعة طلب | بوابة الموظفين - نواة</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 40 40%22%3E%3Crect width=%2240%22 height=%2240%22 rx=%2211%22 fill=%22%231f4bff%22/%3E%3Ccircle cx=%2220%22 cy=%2220%22 r=%227%22 fill=%22%23c6f432%22/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/portal.css">
+<style>
+.search{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) auto;gap:14px;align-items:end}
+.search .btn{min-height:48px}
+.panel{margin-top:24px}
+.head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:6px}
+.head h2{font-size:22px}
+.sub{color:var(--soft);margin:0 0 4px;direction:ltr;text-align:right;font-weight:600}
+.panel .track{max-width:none;margin:26px 0 8px}
+.empty{text-align:center;color:var(--soft);padding:18px 0 4px}
+@media(max-width:700px){.search{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="logo" href="index.html"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#1f4bff"/><circle cx="20" cy="20" r="6" fill="#c6f432"/><circle cx="20" cy="20" r="12" fill="none" stroke="#fff" stroke-width="2.2" stroke-dasharray="4 4"/></svg> نواة <small>بوابة الموظفين</small></a>
+    <nav class="nav" aria-label="القائمة">
+      <a href="index.html">تسجيل موظف جديد</a>
+      <a href="status.html" aria-current="page">متابعة طلب</a>
+      <a href="hr.html">دخول الموارد البشرية</a>
+    </nav>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="wrap">
+    <h1>متابعة حالة الطلب</h1>
+    <p>اكتب رقم طلبك والإيميل اللي سجّلت فيه، وتشوف وين وصل طلبك.</p>
+  </div>
+</section>
+
+<main class="wrap lift">
+  <form class="card search" id="searchForm" novalidate>
+    <div class="f"><label for="request_id">رقم الطلب</label><input id="request_id" name="request_id" required placeholder="EMP-000000-0000" dir="ltr" autocomplete="off"></div>
+    <div class="f"><label for="email">البريد الإلكتروني</label><input id="email" name="email" type="email" required dir="ltr" autocomplete="email"></div>
+    <button class="btn" type="submit" id="findBtn">عرض الحالة</button>
+  </form>
+  <div class="msg" id="msg" role="alert"></div>
+
+  <section class="card panel" id="panel" hidden aria-live="polite"></section>
+</main>
+
+<footer class="foot">© 2026 نواة للحلول التقنية · <a href="https://brazilianbrown91-web.github.io/nawah-automation/">موقع الشركة</a> · شركة وهمية لعرض مشروع أتمتة على n8n</footer>
+
+<script src="assets/portal.js"></script>
+<script>
+{
+  const form = document.getElementById('searchForm');
+  const msg = document.getElementById('msg');
+  const btn = document.getElementById('findBtn');
+  const panel = document.getElementById('panel');
+
+  const qs = new URLSearchParams(location.search);
+  if (qs.get('id')) form.elements.request_id.value = qs.get('id');
+  try { const em = sessionStorage.getItem('nawah_track_email'); if (em) form.elements.email.value = em; } catch (e) {}
+
+  const showErr = (t, el) => { msg.textContent = t; msg.style.display = 'block'; panel.hidden = true; if (el) { el.classList.add('bad'); el.focus(); } };
+  form.addEventListener('input', e => e.target.classList.remove('bad'));
+
+  const render = q => {
+    const done = q.status === 'تم التنفيذ';
+    panel.innerHTML =
+      '<div class="head"><h2>' + esc(q.employee_name) + '</h2>' + statusBadge(q.status) + '</div>' +
+      '<p class="sub">' + esc(q.request_id) + '</p>' +
+      '<ol class="track">' +
+        '<li class="ok"><span class="dot">✓</span><div><b>تم استلام الطلب</b><small>' + fmtDate(q.created_at, true) + '</small></div></li>' +
+        '<li class="' + (done ? 'ok' : 'now') + '"><span class="dot">' + (done ? '✓' : '2') + '</span><div><b>' + (done ? 'تمت مراجعة الموارد البشرية' : 'قيد التنفيذ') + '</b><small>' + (done ? 'تم تحديد المباشرة والتجهيز' : 'طلبك عند فريق الموارد البشرية الحين') + '</small></div></li>' +
+        '<li class="' + (done ? 'ok' : 'wait') + '"><span class="dot">' + (done ? '✓' : '3') + '</span><div><b>تم التنفيذ</b><small>' + (done ? fmtDate(q.completed_at, true) : 'بانتظار الموارد البشرية') + '</small></div></li>' +
+      '</ol>' +
+      '<dl class="details">' +
+        '<div><dt>المسمى الوظيفي</dt><dd>' + esc(q.job_title || '-') + '</dd></div>' +
+        '<div><dt>القسم</dt><dd>' + esc(q.department || '-') + '</dd></div>' +
+        (done ? '<div><dt>تاريخ المباشرة</dt><dd>' + fmtDate(q.start_date) + '</dd></div><div><dt>الجهاز</dt><dd>' + esc(q.device || '-') + '</dd></div>' : '') +
+      '</dl>' +
+      (done ? '' : '<p class="empty">يوصلك إيميل أول ما يتم تنفيذ طلبك.</p>');
+    panel.hidden = false;
+  };
+
+  const lookup = async () => {
+    msg.style.display = 'none';
+    const missing = [...form.querySelectorAll('[required]')].find(el => !el.value.trim());
+    if (missing) return showErr('اكتب رقم الطلب والإيميل.', missing);
+    if (!isEmail(form.elements.email.value)) return showErr('صيغة البريد الإلكتروني غير صحيحة.', form.elements.email);
+    btn.disabled = true; btn.textContent = 'جاري البحث...';
+    const r = await api('hr-status', { request_id: form.elements.request_id.value.trim(), email: form.elements.email.value.trim() });
+    btn.disabled = false; btn.textContent = 'عرض الحالة';
+    if (r.status === 404) return showErr('ما لقينا طلب بهذا الرقم والإيميل. تأكد من البيانات.');
+    if (!r.ok || !r.data.request) return showErr('ما قدرنا نجيب حالة الطلب الحين، حاول مرة ثانية.');
+    render(r.data.request);
+  };
+
+  form.addEventListener('submit', e => { e.preventDefault(); lookup(); });
+  if (form.elements.request_id.value && form.elements.email.value) lookup();
+}
+</script>
+</body>
+</html>
