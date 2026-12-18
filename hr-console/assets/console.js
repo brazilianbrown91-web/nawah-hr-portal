@@ -52,6 +52,7 @@
     const b = $('loginBtn'); b.disabled = true; b.textContent = 'جاري التحقق...';
     const r = await api('hr-login', { username: u, password: p });
     b.disabled = false; b.textContent = 'دخول';
+    if (r.status === 423) return showLogin('الحساب مقفل مؤقتاً بسبب محاولات دخول خاطئة متكررة. حاول بعد 15 دقيقة أو تواصل مع مدير النظام.');
     if (r.status === 401) {
       const left = failed();
       return showLogin(left ? 'اسم المستخدم أو كلمة المرور غير صحيحة. (متبقي ' + left + ' محاولات)' : 'تم إيقاف الدخول ' + LOCK_SECONDS + ' ثانية بسبب محاولات خاطئة متكررة.');

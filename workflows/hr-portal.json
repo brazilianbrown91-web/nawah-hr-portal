@@ -16,11 +16,10 @@
         "authentication": "none",
         "responseMode": "responseNode",
         "options": {
-          "allowedOrigins": "*",
+          "allowedOrigins": "https://YOUR-EMPLOYEE-PORTAL-DOMAIN",
           "ignoreBots": true
         }
-      },
-      "webhookId": "c9e91f12-58c4-4fe8-8871-e61e6776eb96"
+      }
     },
     {
       "id": "b84f5ecc-b5ad-49c5-9295-86c7ccbc44dc",
@@ -32,48 +31,54 @@
         224
       ],
       "parameters": {
-        "mode": "manual",
-        "includeOtherFields": false,
         "assignments": {
           "assignments": [
             {
               "id": "q1",
               "name": "request_id",
-              "value": "={{ 'EMP-' + $now.setZone('Asia/Riyadh').toFormat('yyMMdd') + '-' + Math.floor(1000 + Math.random() * 9000) }}",
-              "type": "string"
+              "type": "string",
+              "value": "={{ 'EMP-' + $now.setZone('Asia/Riyadh').toFormat('yyMMdd') + '-' + Math.floor(1000 + Math.random() * 9000) }}"
             },
             {
               "id": "q2",
               "name": "employee_name",
-              "value": "={{ ($json.body?.employee_name ?? '').trim() }}",
-              "type": "string"
+              "type": "string",
+              "value": "={{ String($json.body?.employee_name ?? '').replace(/[<>\"`{}]/g, '').trim().slice(0, 80) }}"
             },
             {
               "id": "q3",
               "name": "employee_email",
-              "value": "={{ ($json.body?.employee_email ?? '').trim().toLowerCase() }}",
-              "type": "string"
+              "type": "string",
+              "value": "={{ String($json.body?.employee_email ?? '').trim().toLowerCase().slice(0, 100) }}"
             },
             {
               "id": "q4",
               "name": "job_title",
-              "value": "={{ ($json.body?.job_title ?? '').trim() }}",
-              "type": "string"
+              "type": "string",
+              "value": "={{ String($json.body?.job_title ?? '').replace(/[<>\"`{}]/g, '').trim().slice(0, 80) }}"
             },
             {
               "id": "q5",
               "name": "department",
-              "value": "={{ ($json.body?.department ?? '').trim() }}",
-              "type": "string"
+              "type": "string",
+              "value": "={{ String($json.body?.department ?? '').replace(/[<>\"`{}]/g, '').trim().slice(0, 60) }}"
             },
             {
               "id": "q6",
               "name": "created_at",
-              "value": "={{ $now.toISO() }}",
-              "type": "string"
+              "type": "string",
+              "value": "={{ $now.toISO() }}"
+            },
+            {
+              "id": "q7",
+              "name": "is_bot",
+              "type": "boolean",
+              "value": "={{ String($json.body?.company_website ?? '').length > 0 }}"
             }
           ]
-        }
+        },
+        "includeOtherFields": false,
+        "mode": "manual"
       }
     },
     {
@@ -87,38 +92,54 @@
       ],
       "parameters": {
         "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "leftValue": "={{ $json.employee_name.length >= 3 }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              }
+            },
+            {
+              "leftValue": "={{ /^[^\\s@]+@[^\\s@]+\\.[^\\s@]{2,}$/.test($json.employee_email) }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              }
+            },
+            {
+              "leftValue": "={{ $json.job_title.length >= 2 }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              }
+            },
+            {
+              "leftValue": "={{ ['التطوير','التصميم UI/UX','الدعم الفني','البنية التحتية DevOps','إدارة المنتجات','المبيعات','الموارد البشرية'].includes($json.department) }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              }
+            },
+            {
+              "leftValue": "={{ $json.is_bot === false }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              }
+            }
+          ],
           "options": {
             "caseSensitive": true,
             "leftValue": "",
             "typeValidation": "loose"
-          },
-          "conditions": [
-            {
-              "leftValue": "={{ $json.employee_name }}",
-              "operator": {
-                "type": "string",
-                "operation": "notEmpty",
-                "singleValue": true
-              }
-            },
-            {
-              "leftValue": "={{ $json.employee_email }}",
-              "operator": {
-                "type": "string",
-                "operation": "contains"
-              },
-              "rightValue": "@"
-            },
-            {
-              "leftValue": "={{ $json.department }}",
-              "operator": {
-                "type": "string",
-                "operation": "notEmpty",
-                "singleValue": true
-              }
-            }
-          ],
-          "combinator": "and"
+          }
         }
       }
     },
@@ -249,16 +270,15 @@
         "resource": "message",
         "operation": "send",
         "sendTo": "={{ $('تجهيز الطلب الجديد').item.json.employee_email }}",
-        "subject": "=استلمنا طلبك رقم {{ $('تجهيز الطلب الجديد').item.json.request_id }} - قيد التنفيذ",
+        "subject": "=استلمنا طلبك رقم {{ $('تجهيز الطلب الجديد').item.json.request_id }} | نواة - الموارد البشرية",
         "emailType": "html",
-        "message": "=<div dir=\"rtl\" style=\"font-family:Tahoma,Arial;font-size:15px;line-height:1.9\"><p>أهلاً {{ $('تجهيز الطلب الجديد').item.json.employee_name }}،</p><p>استلمنا بياناتك، وطلبك الحين <b style=\"color:#b54708\">قيد التنفيذ</b> لدى إدارة الموارد البشرية.</p><p><b>رقم الطلب:</b> {{ $('تجهيز الطلب الجديد').item.json.request_id }}</p><p>تقدر تتابع حالة طلبك في أي وقت من هنا:<br><a href=\"https://brazilianbrown91-web.github.io/nawah-hr-portal/?track={{ $('تجهيز الطلب الجديد').item.json.request_id }}\">متابعة الطلب</a></p><p>مع التحية،<br>إدارة الموارد البشرية - نواة</p></div>",
+        "message": "=<!DOCTYPE html><html lang=\"ar\" dir=\"rtl\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"></head><body style=\"margin:0;padding:0;background:#f3f6fb\"><div style=\"display:none;max-height:0;overflow:hidden;opacity:0\">طلبك رقم {{ $('تجهيز الطلب الجديد').item.json.request_id }} قيد التنفيذ لدى الموارد البشرية</div><table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"background:#f3f6fb\" dir=\"rtl\"><tr><td align=\"center\" style=\"padding:28px 12px\"><table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"max-width:600px;background:#ffffff;border-radius:16px;overflow:hidden;border:1px solid #e3e7ec;font-family:'IBM Plex Sans Arabic',Tahoma,Arial,sans-serif;text-align:right\" dir=\"rtl\"><tr><td style=\"background:#0f1720;padding:22px 28px\"><table role=\"presentation\" cellpadding=\"0\" cellspacing=\"0\" dir=\"rtl\"><tr><td style=\"width:40px;height:40px;background:#1f4bff;border-radius:11px;text-align:center;vertical-align:middle\"><span style=\"display:inline-block;width:14px;height:14px;border-radius:50%;background:#c6f432;border:3px solid #1f4bff;box-shadow:0 0 0 2px #ffffff\"></span></td><td style=\"padding-right:12px;color:#ffffff;font-size:20px;font-weight:700;font-family:'IBM Plex Sans Arabic',Tahoma,Arial,sans-serif\">نواة <span style=\"color:#aeb8c4;font-size:14px;font-weight:500\">| بوابة الموظف</span></td></tr></table></td></tr><tr><td style=\"background:#c6f432;height:4px;line-height:4px;font-size:0\">&nbsp;</td></tr><tr><td style=\"padding:32px 28px 12px\"><h1 style=\"margin:0 0 12px;color:#0f1720;font-size:22px;line-height:1.5\">أهلاً {{ $('تجهيز الطلب الجديد').item.json.employee_name }}،</h1><p style=\"margin:0 0 12px;color:#5b6673;font-size:15px;line-height:1.9\">استلمنا بياناتك بنجاح، وطلبك الحين لدى فريق الموارد البشرية لتحديد موعد المباشرة وتجهيز جهازك وحساباتك.</p><span style=\"display:inline-block;background:#fef4e6;color:#b54708;font-weight:700;font-size:13px;padding:5px 14px;border-radius:99px\">● قيد التنفيذ</span><table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" dir=\"rtl\" style=\"background:#f3f6fb;border-radius:12px;border-collapse:separate;margin:20px 0\"><tr><td style=\"padding:10px 16px;color:#5b6673;font-size:13px;width:38%;border-bottom:1px solid #e3e7ec\">رقم الطلب</td><td style=\"padding:10px 16px;color:#0f1720;font-size:15px;font-weight:700;border-bottom:1px solid #e3e7ec\"><span dir=\"ltr\">{{ $('تجهيز الطلب الجديد').item.json.request_id }}</span></td></tr><tr><td style=\"padding:10px 16px;color:#5b6673;font-size:13px;width:38%;border-bottom:1px solid #e3e7ec\">المسمى الوظيفي</td><td style=\"padding:10px 16px;color:#0f1720;font-size:15px;font-weight:700;border-bottom:1px solid #e3e7ec\">{{ $('تجهيز الطلب الجديد').item.json.job_title }}</td></tr><tr><td style=\"padding:10px 16px;color:#5b6673;font-size:13px;width:38%;border-bottom:1px solid #e3e7ec\">القسم</td><td style=\"padding:10px 16px;color:#0f1720;font-size:15px;font-weight:700;border-bottom:1px solid #e3e7ec\">{{ $('تجهيز الطلب الجديد').item.json.department }}</td></tr></table><p style=\"margin:0 0 12px;color:#5b6673;font-size:15px;line-height:1.9\">احتفظ برقم الطلب، وتقدر تتابع حالته في أي وقت باستخدامه مع إيميلك.</p><table role=\"presentation\" cellpadding=\"0\" cellspacing=\"0\" style=\"margin:24px 0 8px\"><tr><td style=\"background:#1f4bff;border-radius:10px\"><a href=\"https://YOUR-EMPLOYEE-PORTAL-DOMAIN/?track={{ $('تجهيز الطلب الجديد').item.json.request_id }}\" target=\"_blank\" style=\"display:inline-block;padding:14px 28px;color:#ffffff;font-weight:700;font-size:15px;text-decoration:none;font-family:'IBM Plex Sans Arabic',Tahoma,Arial,sans-serif\">متابعة حالة الطلب</a></td></tr></table><p style=\"margin:0 0 12px;color:#5b6673;font-size:15px;line-height:1.9\"><span style=\"font-size:13px;color:#8b97a5\">يوصلك إيميل ثاني أول ما يتم تنفيذ طلبك وتحديد يومك الأول.</span></p></td></tr><tr><td style=\"padding:8px 28px 28px\"><p style=\"margin:16px 0 0;color:#0f1720;font-size:15px\">مع التحية،<br><b>إدارة الموارد البشرية · نواة</b></p></td></tr><tr><td style=\"background:#f3f6fb;padding:18px 28px;border-top:1px solid #e3e7ec;color:#8b97a5;font-size:12px;line-height:1.8\">© 2026 نواة للحلول التقنية · إدارة الموارد البشرية<br>رسالة آلية من نظام تهيئة الموظفين الجدد، الرجاء عدم الرد عليها.</td></tr></table></td></tr></table></body></html>",
         "options": {
           "appendAttribution": false,
-          "senderName": "الموارد البشرية - نواة"
+          "senderName": "نواة | الموارد البشرية"
         }
       },
-      "onError": "continueRegularOutput",
-      "webhookId": "c6b6431a-6be2-4073-a276-c0f0f1ef0134"
+      "onError": "continueRegularOutput"
     },
     {
       "id": "671c01bc-2f8f-40bc-b3c6-f93edc4fbbd6",
@@ -292,11 +312,10 @@
         "authentication": "none",
         "responseMode": "responseNode",
         "options": {
-          "allowedOrigins": "*",
+          "allowedOrigins": "https://YOUR-EMPLOYEE-PORTAL-DOMAIN",
           "ignoreBots": true
         }
-      },
-      "webhookId": "3f3325ce-a50b-443a-b865-9f3c42f0acdc"
+      }
     },
     {
       "id": "2700811a-ee20-4a38-a17c-732323945d4f",
@@ -415,11 +434,10 @@
         "authentication": "none",
         "responseMode": "responseNode",
         "options": {
-          "allowedOrigins": "*",
+          "allowedOrigins": "https://YOUR-HR-CONSOLE-DOMAIN",
           "ignoreBots": true
         }
-      },
-      "webhookId": "e0fd72a3-8912-460f-a81d-204d4acd3fe0"
+      }
     },
     {
       "id": "ae68e512-19fa-439c-b621-286721625621",
@@ -539,11 +557,10 @@
         "authentication": "none",
         "responseMode": "responseNode",
         "options": {
-          "allowedOrigins": "*",
+          "allowedOrigins": "https://YOUR-HR-CONSOLE-DOMAIN",
           "ignoreBots": true
         }
-      },
-      "webhookId": "9e101d07-eefa-491f-9037-6a074b364c76"
+      }
     },
     {
       "id": "2407191b-ffb1-4cdd-8de2-98de64ba9d7b",
@@ -862,14 +879,13 @@
         "sendTo": "={{ $('بيانات الموظف للتجهيز').item.json.employee_email }}",
         "subject": "=تم تنفيذ طلبك ✅ أهلاً بك في نواة يا {{ $('بيانات الموظف للتجهيز').item.json.employee_name }}",
         "emailType": "html",
-        "message": "=<div dir=\"rtl\" style=\"font-family:Tahoma,Arial;font-size:15px;line-height:1.9\"><h2>أهلاً وسهلاً {{ $('بيانات الموظف للتجهيز').item.json.employee_name }} 🎉</h2><p>تم تنفيذ طلبك رقم <b>{{ $('بيانات الموظف للتجهيز').item.json.employee_id }}</b>، وسعداء بانضمامك لقسم <b>{{ $('بيانات الموظف للتجهيز').item.json.department }}</b> بمسمى <b>{{ $('بيانات الموظف للتجهيز').item.json.job_title }}</b>.</p><h3>يومك الأول</h3><ul><li><b>التاريخ:</b> {{ $('بيانات الموظف للتجهيز').item.json.start_date_ar }}</li><li><b>الحضور:</b> 9:00 صباحاً</li><li><b>جهازك:</b> {{ $('بيانات الموظف للتجهيز').item.json.device }}</li></ul><p>لا تنسى تجيب الهوية الوطنية لإكمال الإجراءات.</p><p>نتطلع لشغلك معنا 🚀<br>إدارة الموارد البشرية - نواة</p></div>",
+        "message": "=<!DOCTYPE html><html lang=\"ar\" dir=\"rtl\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"></head><body style=\"margin:0;padding:0;background:#f3f6fb\"><div style=\"display:none;max-height:0;overflow:hidden;opacity:0\">يومك الأول {{ $('بيانات الموظف للتجهيز').item.json.start_date_ar }} الساعة 9 صباحاً</div><table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"background:#f3f6fb\" dir=\"rtl\"><tr><td align=\"center\" style=\"padding:28px 12px\"><table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"max-width:600px;background:#ffffff;border-radius:16px;overflow:hidden;border:1px solid #e3e7ec;font-family:'IBM Plex Sans Arabic',Tahoma,Arial,sans-serif;text-align:right\" dir=\"rtl\"><tr><td style=\"background:#0f1720;padding:22px 28px\"><table role=\"presentation\" cellpadding=\"0\" cellspacing=\"0\" dir=\"rtl\"><tr><td style=\"width:40px;height:40px;background:#1f4bff;border-radius:11px;text-align:center;vertical-align:middle\"><span style=\"display:inline-block;width:14px;height:14px;border-radius:50%;background:#c6f432;border:3px solid #1f4bff;box-shadow:0 0 0 2px #ffffff\"></span></td><td style=\"padding-right:12px;color:#ffffff;font-size:20px;font-weight:700;font-family:'IBM Plex Sans Arabic',Tahoma,Arial,sans-serif\">نواة <span style=\"color:#aeb8c4;font-size:14px;font-weight:500\">| بوابة الموظف</span></td></tr></table></td></tr><tr><td style=\"background:#c6f432;height:4px;line-height:4px;font-size:0\">&nbsp;</td></tr><tr><td style=\"padding:32px 28px 12px\"><h1 style=\"margin:0 0 12px;color:#0f1720;font-size:22px;line-height:1.5\">أهلاً وسهلاً {{ $('بيانات الموظف للتجهيز').item.json.employee_name }} 🎉</h1><p style=\"margin:0 0 12px;color:#5b6673;font-size:15px;line-height:1.9\">يسعدنا انضمامك لفريق <b style=\"color:#0f1720\">{{ $('بيانات الموظف للتجهيز').item.json.department }}</b> بمسمى <b style=\"color:#0f1720\">{{ $('بيانات الموظف للتجهيز').item.json.job_title }}</b>. تم تنفيذ طلبك وتجهيز كل شي لاستقبالك.</p><span style=\"display:inline-block;background:#e6f6ef;color:#0e7a52;font-weight:700;font-size:13px;padding:5px 14px;border-radius:99px\">● تم التنفيذ</span><table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" dir=\"rtl\" style=\"background:#f3f6fb;border-radius:12px;border-collapse:separate;margin:20px 0\"><tr><td style=\"padding:10px 16px;color:#5b6673;font-size:13px;width:38%;border-bottom:1px solid #e3e7ec\">رقم الطلب</td><td style=\"padding:10px 16px;color:#0f1720;font-size:15px;font-weight:700;border-bottom:1px solid #e3e7ec\"><span dir=\"ltr\">{{ $('بيانات الموظف للتجهيز').item.json.employee_id }}</span></td></tr><tr><td style=\"padding:10px 16px;color:#5b6673;font-size:13px;width:38%;border-bottom:1px solid #e3e7ec\">تاريخ المباشرة</td><td style=\"padding:10px 16px;color:#0f1720;font-size:15px;font-weight:700;border-bottom:1px solid #e3e7ec\">{{ $('بيانات الموظف للتجهيز').item.json.start_date_ar }}</td></tr><tr><td style=\"padding:10px 16px;color:#5b6673;font-size:13px;width:38%;border-bottom:1px solid #e3e7ec\">وقت الحضور</td><td style=\"padding:10px 16px;color:#0f1720;font-size:15px;font-weight:700;border-bottom:1px solid #e3e7ec\">9:00 صباحاً</td></tr><tr><td style=\"padding:10px 16px;color:#5b6673;font-size:13px;width:38%;border-bottom:1px solid #e3e7ec\">جهازك</td><td style=\"padding:10px 16px;color:#0f1720;font-size:15px;font-weight:700;border-bottom:1px solid #e3e7ec\">{{ $('بيانات الموظف للتجهيز').item.json.device }}</td></tr></table><p style=\"margin:24px 0 6px;color:#0f1720;font-size:16px;font-weight:700\">قبل يومك الأول</p><table role=\"presentation\" cellpadding=\"0\" cellspacing=\"0\" dir=\"rtl\"><tr><td style=\"padding:6px 0;vertical-align:top;width:28px\"><span style=\"display:inline-block;width:20px;height:20px;line-height:20px;text-align:center;border-radius:6px;background:#c6f432;color:#0f1720;font-size:12px;font-weight:700\">✓</span></td><td style=\"padding:6px 0;color:#0f1720;font-size:15px\">أحضر الهوية الوطنية لإكمال إجراءات الانضمام</td></tr><tr><td style=\"padding:6px 0;vertical-align:top;width:28px\"><span style=\"display:inline-block;width:20px;height:20px;line-height:20px;text-align:center;border-radius:6px;background:#c6f432;color:#0f1720;font-size:12px;font-weight:700\">✓</span></td><td style=\"padding:6px 0;color:#0f1720;font-size:15px\">راجع إيميلك، بتوصلك بيانات حساب الشركة</td></tr><tr><td style=\"padding:6px 0;vertical-align:top;width:28px\"><span style=\"display:inline-block;width:20px;height:20px;line-height:20px;text-align:center;border-radius:6px;background:#c6f432;color:#0f1720;font-size:12px;font-weight:700\">✓</span></td><td style=\"padding:6px 0;color:#0f1720;font-size:15px\">مديرك المباشر بيكون بانتظارك مع خطة أول أسبوع</td></tr></table><table role=\"presentation\" cellpadding=\"0\" cellspacing=\"0\" style=\"margin:24px 0 8px\"><tr><td style=\"background:#1f4bff;border-radius:10px\"><a href=\"https://YOUR-EMPLOYEE-PORTAL-DOMAIN/?track={{ $('بيانات الموظف للتجهيز').item.json.employee_id }}\" target=\"_blank\" style=\"display:inline-block;padding:14px 28px;color:#ffffff;font-weight:700;font-size:15px;text-decoration:none;font-family:'IBM Plex Sans Arabic',Tahoma,Arial,sans-serif\">عرض تفاصيل طلبي</a></td></tr></table></td></tr><tr><td style=\"padding:8px 28px 28px\"><p style=\"margin:16px 0 0;color:#0f1720;font-size:15px\">مع التحية،<br><b>إدارة الموارد البشرية · نواة</b></p></td></tr><tr><td style=\"background:#f3f6fb;padding:18px 28px;border-top:1px solid #e3e7ec;color:#8b97a5;font-size:12px;line-height:1.8\">© 2026 نواة للحلول التقنية · إدارة الموارد البشرية<br>رسالة آلية من نظام تهيئة الموظفين الجدد، الرجاء عدم الرد عليها.</td></tr></table></td></tr></table></body></html>",
         "options": {
           "appendAttribution": false,
-          "senderName": "الموارد البشرية - نواة"
+          "senderName": "نواة | الموارد البشرية"
         }
       },
-      "onError": "continueRegularOutput",
-      "webhookId": "e54f3ebf-0076-400b-86c1-6ec534954154"
+      "onError": "continueRegularOutput"
     },
     {
       "id": "4c594e95-9cc3-4dd4-b099-8a26180eae29",
@@ -884,17 +900,16 @@
         "resource": "message",
         "operation": "send",
         "sendTo": "={{ $('بيانات الموظف للتجهيز').item.json.manager_email }}",
-        "subject": "=موظف جديد في فريقك: {{ $('بيانات الموظف للتجهيز').item.json.employee_name }} - يباشر {{ $('بيانات الموظف للتجهيز').item.json.start_date }}",
+        "subject": "=موظف جديد في فريقك: {{ $('بيانات الموظف للتجهيز').item.json.employee_name }} · يباشر {{ $('بيانات الموظف للتجهيز').item.json.start_date }}",
         "emailType": "html",
-        "message": "=<div dir=\"rtl\" style=\"font-family:Tahoma,Arial;font-size:14px;line-height:1.9\"><p>ينضم لفريقك <b>{{ $('بيانات الموظف للتجهيز').item.json.employee_name }}</b> ({{ $('بيانات الموظف للتجهيز').item.json.job_title }})، ويباشر يوم <b>{{ $('بيانات الموظف للتجهيز').item.json.start_date_ar }}</b>.</p><h3>المطلوب قبل يومه الأول</h3><ul><li>خطة أول أسبوع ومهام بداية</li><li>تعيين زميل مرافق (Buddy)</li><li>اجتماع تعارف مع الفريق</li></ul></div>",
+        "message": "=<!DOCTYPE html><html lang=\"ar\" dir=\"rtl\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"></head><body style=\"margin:0;padding:0;background:#f3f6fb\"><div style=\"display:none;max-height:0;overflow:hidden;opacity:0\">{{ $('بيانات الموظف للتجهيز').item.json.employee_name }} ينضم لفريقك يوم {{ $('بيانات الموظف للتجهيز').item.json.start_date_ar }}</div><table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"background:#f3f6fb\" dir=\"rtl\"><tr><td align=\"center\" style=\"padding:28px 12px\"><table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"max-width:600px;background:#ffffff;border-radius:16px;overflow:hidden;border:1px solid #e3e7ec;font-family:'IBM Plex Sans Arabic',Tahoma,Arial,sans-serif;text-align:right\" dir=\"rtl\"><tr><td style=\"background:#0f1720;padding:22px 28px\"><table role=\"presentation\" cellpadding=\"0\" cellspacing=\"0\" dir=\"rtl\"><tr><td style=\"width:40px;height:40px;background:#1f4bff;border-radius:11px;text-align:center;vertical-align:middle\"><span style=\"display:inline-block;width:14px;height:14px;border-radius:50%;background:#c6f432;border:3px solid #1f4bff;box-shadow:0 0 0 2px #ffffff\"></span></td><td style=\"padding-right:12px;color:#ffffff;font-size:20px;font-weight:700;font-family:'IBM Plex Sans Arabic',Tahoma,Arial,sans-serif\">نواة <span style=\"color:#aeb8c4;font-size:14px;font-weight:500\">| الموارد البشرية</span></td></tr></table></td></tr><tr><td style=\"background:#c6f432;height:4px;line-height:4px;font-size:0\">&nbsp;</td></tr><tr><td style=\"padding:32px 28px 12px\"><h1 style=\"margin:0 0 12px;color:#0f1720;font-size:22px;line-height:1.5\">موظف جديد ينضم لفريقك</h1><p style=\"margin:0 0 12px;color:#5b6673;font-size:15px;line-height:1.9\">نحيطك علماً بانضمام <b style=\"color:#0f1720\">{{ $('بيانات الموظف للتجهيز').item.json.employee_name }}</b> لفريقك. هذي تفاصيله والمطلوب منك قبل يومه الأول.</p><span style=\"display:inline-block;background:#e8edff;color:#1f4bff;font-weight:700;font-size:13px;padding:5px 14px;border-radius:99px\">● بانتظار المباشرة</span><table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" dir=\"rtl\" style=\"background:#f3f6fb;border-radius:12px;border-collapse:separate;margin:20px 0\"><tr><td style=\"padding:10px 16px;color:#5b6673;font-size:13px;width:38%;border-bottom:1px solid #e3e7ec\">الموظف</td><td style=\"padding:10px 16px;color:#0f1720;font-size:15px;font-weight:700;border-bottom:1px solid #e3e7ec\">{{ $('بيانات الموظف للتجهيز').item.json.employee_name }}</td></tr><tr><td style=\"padding:10px 16px;color:#5b6673;font-size:13px;width:38%;border-bottom:1px solid #e3e7ec\">المسمى الوظيفي</td><td style=\"padding:10px 16px;color:#0f1720;font-size:15px;font-weight:700;border-bottom:1px solid #e3e7ec\">{{ $('بيانات الموظف للتجهيز').item.json.job_title }}</td></tr><tr><td style=\"padding:10px 16px;color:#5b6673;font-size:13px;width:38%;border-bottom:1px solid #e3e7ec\">القسم</td><td style=\"padding:10px 16px;color:#0f1720;font-size:15px;font-weight:700;border-bottom:1px solid #e3e7ec\">{{ $('بيانات الموظف للتجهيز').item.json.department }}</td></tr><tr><td style=\"padding:10px 16px;color:#5b6673;font-size:13px;width:38%;border-bottom:1px solid #e3e7ec\">تاريخ المباشرة</td><td style=\"padding:10px 16px;color:#0f1720;font-size:15px;font-weight:700;border-bottom:1px solid #e3e7ec\">{{ $('بيانات الموظف للتجهيز').item.json.start_date_ar }}</td></tr><tr><td style=\"padding:10px 16px;color:#5b6673;font-size:13px;width:38%;border-bottom:1px solid #e3e7ec\">الجهاز</td><td style=\"padding:10px 16px;color:#0f1720;font-size:15px;font-weight:700;border-bottom:1px solid #e3e7ec\">{{ $('بيانات الموظف للتجهيز').item.json.device }}</td></tr></table><p style=\"margin:24px 0 6px;color:#0f1720;font-size:16px;font-weight:700\">المطلوب قبل يومه الأول</p><table role=\"presentation\" cellpadding=\"0\" cellspacing=\"0\" dir=\"rtl\"><tr><td style=\"padding:6px 0;vertical-align:top;width:28px\"><span style=\"display:inline-block;width:20px;height:20px;line-height:20px;text-align:center;border-radius:6px;background:#c6f432;color:#0f1720;font-size:12px;font-weight:700\">✓</span></td><td style=\"padding:6px 0;color:#0f1720;font-size:15px\">تجهيز خطة أول أسبوع ومهام بداية واضحة</td></tr><tr><td style=\"padding:6px 0;vertical-align:top;width:28px\"><span style=\"display:inline-block;width:20px;height:20px;line-height:20px;text-align:center;border-radius:6px;background:#c6f432;color:#0f1720;font-size:12px;font-weight:700\">✓</span></td><td style=\"padding:6px 0;color:#0f1720;font-size:15px\">تعيين زميل مرافق (Buddy) من الفريق</td></tr><tr><td style=\"padding:6px 0;vertical-align:top;width:28px\"><span style=\"display:inline-block;width:20px;height:20px;line-height:20px;text-align:center;border-radius:6px;background:#c6f432;color:#0f1720;font-size:12px;font-weight:700\">✓</span></td><td style=\"padding:6px 0;color:#0f1720;font-size:15px\">جدولة اجتماع تعارف مع الفريق</td></tr></table><p style=\"margin:0 0 12px;color:#5b6673;font-size:15px;line-height:1.9\"><span style=\"font-size:13px;color:#8b97a5\">بنبلغك أول ما يكتمل تجهيز الجهاز والحسابات من فريق IT.</span></p></td></tr><tr><td style=\"padding:8px 28px 28px\"><p style=\"margin:16px 0 0;color:#0f1720;font-size:15px\">مع التحية،<br><b>إدارة الموارد البشرية · نواة</b></p></td></tr><tr><td style=\"background:#f3f6fb;padding:18px 28px;border-top:1px solid #e3e7ec;color:#8b97a5;font-size:12px;line-height:1.8\">© 2026 نواة للحلول التقنية · إدارة الموارد البشرية<br>رسالة آلية من نظام تهيئة الموظفين الجدد، الرجاء عدم الرد عليها.</td></tr></table></td></tr></table></body></html>",
         "options": {
           "appendAttribution": false,
-          "senderName": "الموارد البشرية - نواة",
+          "senderName": "نواة | الموارد البشرية",
           "ccList": "={{ $('بيانات الموظف للتجهيز').item.json.hr_email }}"
         }
       },
-      "onError": "continueRegularOutput",
-      "webhookId": "3742e86d-4feb-4367-b783-25409e6f9835"
+      "onError": "continueRegularOutput"
     },
     {
       "id": "2a387d71-bc49-4459-8a29-09ae30b6e5ed",
@@ -909,13 +924,13 @@
         "resource": "message",
         "operation": "sendAndWait",
         "sendTo": "={{ $('بيانات الموظف للتجهيز').item.json.hr_email }}",
-        "subject": "=قائمة تجهيز {{ $('بيانات الموظف للتجهيز').item.json.employee_name }} - قبل {{ $('بيانات الموظف للتجهيز').item.json.start_date }}",
-        "message": "=الموظف: {{ $('بيانات الموظف للتجهيز').item.json.employee_name }} ({{ $('بيانات الموظف للتجهيز').item.json.job_title }} - {{ $('بيانات الموظف للتجهيز').item.json.department }})\nرقم الطلب: {{ $('بيانات الموظف للتجهيز').item.json.employee_id }}\nتاريخ المباشرة: {{ $('بيانات الموظف للتجهيز').item.json.start_date }}\n\nالمطلوب تجهيزه مع فريق IT:\n☐ الجهاز: {{ $('بيانات الموظف للتجهيز').item.json.device }}\n☐ إيميل الشركة\n☐ حساب Slack / Teams\n☐ صلاحيات الأنظمة حسب القسم\n☐ VPN وكلمة مرور Wi-Fi\n\nبعد ما يكتمل التجهيز اضغط الزر تحت، والنظام يبلّغ المدير تلقائياً.",
+        "subject": "=[نواة HR] قائمة تجهيز {{ $('بيانات الموظف للتجهيز').item.json.employee_name }} · المباشرة {{ $('بيانات الموظف للتجهيز').item.json.start_date }}",
+        "message": "=نواة | الموارد البشرية · طلب تجهيز موظف جديد\n━━━━━━━━━━━━━━━━━━━━\n\nالموظف: {{ $('بيانات الموظف للتجهيز').item.json.employee_name }}\nالمسمى: {{ $('بيانات الموظف للتجهيز').item.json.job_title }} · {{ $('بيانات الموظف للتجهيز').item.json.department }}\nرقم الطلب: {{ $('بيانات الموظف للتجهيز').item.json.employee_id }}\nتاريخ المباشرة: {{ $('بيانات الموظف للتجهيز').item.json.start_date_ar }}\n\nالمطلوب تجهيزه مع فريق IT:\n☐ الجهاز: {{ $('بيانات الموظف للتجهيز').item.json.device }}\n☐ إيميل الشركة\n☐ حساب Slack / Teams\n☐ صلاحيات الأنظمة حسب القسم\n☐ VPN وكلمة مرور Wi-Fi\n\nبعد اكتمال التجهيز اضغط «تم التجهيز»، والنظام يبلّغ المدير المباشر تلقائياً.\n\n━━━━━━━━━━━━━━━━━━━━\n© 2026 نواة للحلول التقنية · رسالة آلية من نظام تهيئة الموظفين الجدد",
         "responseType": "approval",
         "approvalOptions": {
           "values": {
             "approvalType": "single",
-            "approveLabel": "تم التجهيز"
+            "approveLabel": "✅ تم التجهيز"
           }
         },
         "options": {
@@ -928,8 +943,7 @@
             }
           }
         }
-      },
-      "webhookId": "0fd4923f-647c-4de3-becf-4971137b5414"
+      }
     },
     {
       "id": "26594e7d-4691-4cc3-b827-31403bf7b866",
@@ -944,17 +958,16 @@
         "resource": "message",
         "operation": "send",
         "sendTo": "={{ $('بيانات الموظف للتجهيز').item.json.manager_email }}",
-        "subject": "={{ $json.data?.approved ? 'جاهز للمباشرة' : 'تنبيه: التجهيز لم يكتمل' }} - {{ $('بيانات الموظف للتجهيز').item.json.employee_name }}",
+        "subject": "={{ $json.data?.approved ? 'جاهز للمباشرة ✅' : 'تنبيه: التجهيز لم يكتمل ⚠️' }} · {{ $('بيانات الموظف للتجهيز').item.json.employee_name }}",
         "emailType": "html",
-        "message": "=<div dir=\"rtl\" style=\"font-family:Tahoma,Arial;font-size:14px;line-height:1.9\"><p>{{ $json.data?.approved ? 'اكتمل تجهيز الجهاز والحسابات، والموظف جاهز ليومه الأول.' : 'ما وصل تأكيد التجهيز خلال 5 أيام، تابع مع الموارد البشرية قبل يوم المباشرة.' }}</p></div>",
+        "message": "=<!DOCTYPE html><html lang=\"ar\" dir=\"rtl\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"></head><body style=\"margin:0;padding:0;background:#f3f6fb\"><div style=\"display:none;max-height:0;overflow:hidden;opacity:0\">حالة تجهيز {{ $('بيانات الموظف للتجهيز').item.json.employee_name }}</div><table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"background:#f3f6fb\" dir=\"rtl\"><tr><td align=\"center\" style=\"padding:28px 12px\"><table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"max-width:600px;background:#ffffff;border-radius:16px;overflow:hidden;border:1px solid #e3e7ec;font-family:'IBM Plex Sans Arabic',Tahoma,Arial,sans-serif;text-align:right\" dir=\"rtl\"><tr><td style=\"background:#0f1720;padding:22px 28px\"><table role=\"presentation\" cellpadding=\"0\" cellspacing=\"0\" dir=\"rtl\"><tr><td style=\"width:40px;height:40px;background:#1f4bff;border-radius:11px;text-align:center;vertical-align:middle\"><span style=\"display:inline-block;width:14px;height:14px;border-radius:50%;background:#c6f432;border:3px solid #1f4bff;box-shadow:0 0 0 2px #ffffff\"></span></td><td style=\"padding-right:12px;color:#ffffff;font-size:20px;font-weight:700;font-family:'IBM Plex Sans Arabic',Tahoma,Arial,sans-serif\">نواة <span style=\"color:#aeb8c4;font-size:14px;font-weight:500\">| الموارد البشرية</span></td></tr></table></td></tr><tr><td style=\"background:#c6f432;height:4px;line-height:4px;font-size:0\">&nbsp;</td></tr><tr><td style=\"padding:32px 28px 12px\"><h1 style=\"margin:0 0 12px;color:#0f1720;font-size:22px;line-height:1.5\">حالة تجهيز {{ $('بيانات الموظف للتجهيز').item.json.employee_name }}</h1><div style=\"background:{{ $json.data?.approved ? '#e6f6ef' : '#fef4e6' }};color:{{ $json.data?.approved ? '#0e7a52' : '#b54708' }};border-radius:12px;padding:14px 18px;font-weight:700;font-size:15px;margin:0 0 18px\">{{ $json.data?.approved ? '✅ اكتمل تجهيز الجهاز والحسابات والصلاحيات، والموظف جاهز ليومه الأول.' : '⚠️ ما وصل تأكيد التجهيز من فريق IT خلال 5 أيام. تابع مع الموارد البشرية قبل يوم المباشرة.' }}</div><table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" dir=\"rtl\" style=\"background:#f3f6fb;border-radius:12px;border-collapse:separate;margin:20px 0\"><tr><td style=\"padding:10px 16px;color:#5b6673;font-size:13px;width:38%;border-bottom:1px solid #e3e7ec\">الموظف</td><td style=\"padding:10px 16px;color:#0f1720;font-size:15px;font-weight:700;border-bottom:1px solid #e3e7ec\">{{ $('بيانات الموظف للتجهيز').item.json.employee_name }}</td></tr><tr><td style=\"padding:10px 16px;color:#5b6673;font-size:13px;width:38%;border-bottom:1px solid #e3e7ec\">تاريخ المباشرة</td><td style=\"padding:10px 16px;color:#0f1720;font-size:15px;font-weight:700;border-bottom:1px solid #e3e7ec\">{{ $('بيانات الموظف للتجهيز').item.json.start_date_ar }}</td></tr><tr><td style=\"padding:10px 16px;color:#5b6673;font-size:13px;width:38%;border-bottom:1px solid #e3e7ec\">الجهاز</td><td style=\"padding:10px 16px;color:#0f1720;font-size:15px;font-weight:700;border-bottom:1px solid #e3e7ec\">{{ $('بيانات الموظف للتجهيز').item.json.device }}</td></tr></table></td></tr><tr><td style=\"padding:8px 28px 28px\"><p style=\"margin:16px 0 0;color:#0f1720;font-size:15px\">مع التحية،<br><b>إدارة الموارد البشرية · نواة</b></p></td></tr><tr><td style=\"background:#f3f6fb;padding:18px 28px;border-top:1px solid #e3e7ec;color:#8b97a5;font-size:12px;line-height:1.8\">© 2026 نواة للحلول التقنية · إدارة الموارد البشرية<br>رسالة آلية من نظام تهيئة الموظفين الجدد، الرجاء عدم الرد عليها.</td></tr></table></td></tr></table></body></html>",
         "options": {
           "appendAttribution": false,
-          "senderName": "الموارد البشرية - نواة",
+          "senderName": "نواة | الموارد البشرية",
           "ccList": "={{ $('بيانات الموظف للتجهيز').item.json.hr_email }}"
         }
       },
-      "onError": "continueRegularOutput",
-      "webhookId": "b20919da-1d11-4693-bc36-fc4aff4ae391"
+      "onError": "continueRegularOutput"
     },
     {
       "id": "b55c95ad-1d8c-444b-b357-4f8cbc10785a",
@@ -968,8 +981,7 @@
       "parameters": {
         "resume": "specificTime",
         "dateTime": "={{ DateTime.fromISO($('بيانات الموظف للتجهيز').item.json.start_date, { zone: 'Asia/Riyadh' }).plus({ days: 7 }).set({ hour: 9 }).toISO() }}"
-      },
-      "webhookId": "4a65fd7e-e65d-4139-b60c-ecd23fbe704e"
+      }
     },
     {
       "id": "e1b4a28a-591a-43b5-aaa6-758471d9505b",
@@ -984,17 +996,16 @@
         "resource": "message",
         "operation": "send",
         "sendTo": "={{ $('بيانات الموظف للتجهيز').item.json.manager_email }}",
-        "subject": "=خلص أسبوع {{ $('بيانات الموظف للتجهيز').item.json.employee_name }} الأول: وقت جلسة المتابعة",
+        "subject": "=خلص أسبوع {{ $('بيانات الموظف للتجهيز').item.json.employee_name }} الأول · وقت جلسة المتابعة",
         "emailType": "html",
-        "message": "=<div dir=\"rtl\" style=\"font-family:Tahoma,Arial;font-size:14px;line-height:1.9\"><p>أكمل <b>{{ $('بيانات الموظف للتجهيز').item.json.employee_name }}</b> أسبوعه الأول. نقترح جلسة 1:1 لمدة 30 دقيقة:</p><ul><li>كيف كانت تجربتك في أول أسبوع؟</li><li>هل وصلت لكل الأدوات والصلاحيات؟</li><li>هل المهام والتوقعات واضحة؟</li></ul></div>",
+        "message": "=<!DOCTYPE html><html lang=\"ar\" dir=\"rtl\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"></head><body style=\"margin:0;padding:0;background:#f3f6fb\"><div style=\"display:none;max-height:0;overflow:hidden;opacity:0\">نقترح جلسة 1:1 مع {{ $('بيانات الموظف للتجهيز').item.json.employee_name }} لمدة 30 دقيقة</div><table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"background:#f3f6fb\" dir=\"rtl\"><tr><td align=\"center\" style=\"padding:28px 12px\"><table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"max-width:600px;background:#ffffff;border-radius:16px;overflow:hidden;border:1px solid #e3e7ec;font-family:'IBM Plex Sans Arabic',Tahoma,Arial,sans-serif;text-align:right\" dir=\"rtl\"><tr><td style=\"background:#0f1720;padding:22px 28px\"><table role=\"presentation\" cellpadding=\"0\" cellspacing=\"0\" dir=\"rtl\"><tr><td style=\"width:40px;height:40px;background:#1f4bff;border-radius:11px;text-align:center;vertical-align:middle\"><span style=\"display:inline-block;width:14px;height:14px;border-radius:50%;background:#c6f432;border:3px solid #1f4bff;box-shadow:0 0 0 2px #ffffff\"></span></td><td style=\"padding-right:12px;color:#ffffff;font-size:20px;font-weight:700;font-family:'IBM Plex Sans Arabic',Tahoma,Arial,sans-serif\">نواة <span style=\"color:#aeb8c4;font-size:14px;font-weight:500\">| الموارد البشرية</span></td></tr></table></td></tr><tr><td style=\"background:#c6f432;height:4px;line-height:4px;font-size:0\">&nbsp;</td></tr><tr><td style=\"padding:32px 28px 12px\"><h1 style=\"margin:0 0 12px;color:#0f1720;font-size:22px;line-height:1.5\">وقت جلسة المتابعة (1:1)</h1><p style=\"margin:0 0 12px;color:#5b6673;font-size:15px;line-height:1.9\">أكمل <b style=\"color:#0f1720\">{{ $('بيانات الموظف للتجهيز').item.json.employee_name }}</b> أسبوعه الأول معنا. نقترح جلسة متابعة لمدة 30 دقيقة تغطي:</p><p style=\"margin:24px 0 6px;color:#0f1720;font-size:16px;font-weight:700\">أسئلة مقترحة</p><table role=\"presentation\" cellpadding=\"0\" cellspacing=\"0\" dir=\"rtl\"><tr><td style=\"padding:6px 0;vertical-align:top;width:28px\"><span style=\"display:inline-block;width:20px;height:20px;line-height:20px;text-align:center;border-radius:6px;background:#c6f432;color:#0f1720;font-size:12px;font-weight:700\">✓</span></td><td style=\"padding:6px 0;color:#0f1720;font-size:15px\">كيف كانت تجربتك في أول أسبوع؟</td></tr><tr><td style=\"padding:6px 0;vertical-align:top;width:28px\"><span style=\"display:inline-block;width:20px;height:20px;line-height:20px;text-align:center;border-radius:6px;background:#c6f432;color:#0f1720;font-size:12px;font-weight:700\">✓</span></td><td style=\"padding:6px 0;color:#0f1720;font-size:15px\">هل وصلت لكل الأدوات والصلاحيات اللي تحتاجها؟</td></tr><tr><td style=\"padding:6px 0;vertical-align:top;width:28px\"><span style=\"display:inline-block;width:20px;height:20px;line-height:20px;text-align:center;border-radius:6px;background:#c6f432;color:#0f1720;font-size:12px;font-weight:700\">✓</span></td><td style=\"padding:6px 0;color:#0f1720;font-size:15px\">هل المهام والتوقعات واضحة لك؟</td></tr><tr><td style=\"padding:6px 0;vertical-align:top;width:28px\"><span style=\"display:inline-block;width:20px;height:20px;line-height:20px;text-align:center;border-radius:6px;background:#c6f432;color:#0f1720;font-size:12px;font-weight:700\">✓</span></td><td style=\"padding:6px 0;color:#0f1720;font-size:15px\">وش نقدر نحسّن في تجربة الانضمام؟</td></tr></table><table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" dir=\"rtl\" style=\"background:#f3f6fb;border-radius:12px;border-collapse:separate;margin:20px 0\"><tr><td style=\"padding:10px 16px;color:#5b6673;font-size:13px;width:38%;border-bottom:1px solid #e3e7ec\">الموظف</td><td style=\"padding:10px 16px;color:#0f1720;font-size:15px;font-weight:700;border-bottom:1px solid #e3e7ec\">{{ $('بيانات الموظف للتجهيز').item.json.employee_name }}</td></tr><tr><td style=\"padding:10px 16px;color:#5b6673;font-size:13px;width:38%;border-bottom:1px solid #e3e7ec\">المسمى الوظيفي</td><td style=\"padding:10px 16px;color:#0f1720;font-size:15px;font-weight:700;border-bottom:1px solid #e3e7ec\">{{ $('بيانات الموظف للتجهيز').item.json.job_title }}</td></tr><tr><td style=\"padding:10px 16px;color:#5b6673;font-size:13px;width:38%;border-bottom:1px solid #e3e7ec\">تاريخ المباشرة</td><td style=\"padding:10px 16px;color:#0f1720;font-size:15px;font-weight:700;border-bottom:1px solid #e3e7ec\">{{ $('بيانات الموظف للتجهيز').item.json.start_date_ar }}</td></tr></table></td></tr><tr><td style=\"padding:8px 28px 28px\"><p style=\"margin:16px 0 0;color:#0f1720;font-size:15px\">مع التحية،<br><b>إدارة الموارد البشرية · نواة</b></p></td></tr><tr><td style=\"background:#f3f6fb;padding:18px 28px;border-top:1px solid #e3e7ec;color:#8b97a5;font-size:12px;line-height:1.8\">© 2026 نواة للحلول التقنية · إدارة الموارد البشرية<br>رسالة آلية من نظام تهيئة الموظفين الجدد، الرجاء عدم الرد عليها.</td></tr></table></td></tr></table></body></html>",
         "options": {
           "appendAttribution": false,
-          "senderName": "الموارد البشرية - نواة",
+          "senderName": "نواة | الموارد البشرية",
           "ccList": "={{ $('بيانات الموظف للتجهيز').item.json.hr_email }}"
         }
       },
-      "onError": "continueRegularOutput",
-      "webhookId": "4230c67b-d5aa-419b-b9ec-b989e6cee926"
+      "onError": "continueRegularOutput"
     },
     {
       "id": "7f8b6a7c-e8a3-4246-97f0-e9d11066092f",
@@ -1101,13 +1112,12 @@
         "authentication": "none",
         "httpMethod": "POST",
         "options": {
-          "allowedOrigins": "*",
+          "allowedOrigins": "https://YOUR-HR-CONSOLE-DOMAIN",
           "ignoreBots": true
         },
         "path": "hr-login",
         "responseMode": "responseNode"
-      },
-      "webhookId": "2a2c26d0-5ead-47b9-af37-8dcf1f93c148"
+      }
     },
     {
       "id": "eb3b3edc-34fd-48bf-a7f2-68f97ae58dc2",
@@ -1155,10 +1165,16 @@
         "assignments": {
           "assignments": [
             {
+              "id": "l0",
+              "name": "locked",
+              "type": "boolean",
+              "value": "={{ !!$json.locked_until && new Date($json.locked_until) > new Date() }}"
+            },
+            {
               "id": "l1",
               "name": "valid",
               "type": "boolean",
-              "value": "={{ !!$json.password_hash && $json.active === true && ($json.password_salt + String($('دخول HR').first().json.body?.password ?? '')).hash('sha256') === $json.password_hash }}"
+              "value": "={{ !!$json.password_hash && $json.active === true && !(!!$json.locked_until && new Date($json.locked_until) > new Date()) && ($json.password_salt + String($('دخول HR').first().json.body?.password ?? '')).hash('sha256') === $json.password_hash }}"
             },
             {
               "id": "l2",
@@ -1195,6 +1211,24 @@
               "name": "expires_at",
               "type": "string",
               "value": "={{ $now.plus({ hours: 8 }).toISO() }}"
+            },
+            {
+              "id": "l8",
+              "name": "row_id",
+              "type": "number",
+              "value": "={{ Number($json.id || 0) }}"
+            },
+            {
+              "id": "l9",
+              "name": "attempts",
+              "type": "number",
+              "value": "={{ Number($json.failed_attempts || 0) + 1 }}"
+            },
+            {
+              "id": "l10",
+              "name": "old_lock",
+              "type": "string",
+              "value": "={{ $json.locked_until || '2000-01-01T00:00:00.000Z' }}"
             }
           ]
         },
@@ -1239,7 +1273,7 @@
       "type": "n8n-nodes-base.dataTable",
       "typeVersion": 1.1,
       "position": [
-        896,
+        1008,
         1304
       ],
       "parameters": {
@@ -1293,11 +1327,11 @@
             }
           ],
           "value": {
-            "email": "={{ $json.email }}",
-            "expires_at": "={{ $json.expires_at }}",
-            "full_name": "={{ $json.full_name }}",
-            "token_hash": "={{ $json.token.hash('sha256') }}",
-            "username": "={{ $json.username }}"
+            "email": "={{ $('التحقق من كلمة المرور').item.json.email }}",
+            "expires_at": "={{ $('التحقق من كلمة المرور').item.json.expires_at }}",
+            "full_name": "={{ $('التحقق من كلمة المرور').item.json.full_name }}",
+            "token_hash": "={{ $('التحقق من كلمة المرور').item.json.token.hash('sha256') }}",
+            "username": "={{ $('التحقق من كلمة المرور').item.json.username }}"
           }
         },
         "dataTableId": {
@@ -1316,7 +1350,7 @@
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.5,
       "position": [
-        1120,
+        1232,
         1304
       ],
       "parameters": {
@@ -1333,8 +1367,8 @@
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.5,
       "position": [
-        896,
-        1496
+        1344,
+        1640
       ],
       "parameters": {
         "options": {
@@ -1357,13 +1391,12 @@
         "authentication": "none",
         "httpMethod": "POST",
         "options": {
-          "allowedOrigins": "*",
+          "allowedOrigins": "https://YOUR-HR-CONSOLE-DOMAIN",
           "ignoreBots": true
         },
         "path": "hr-logout",
         "responseMode": "responseNode"
-      },
-      "webhookId": "f737e6af-7537-4abf-98df-2bd4c85b0636"
+      }
     },
     {
       "id": "0d6c83d6-f3c6-4171-a5f1-8362ee380b56",
@@ -1415,6 +1448,170 @@
         "respondWith": "json",
         "responseBody": "={{ JSON.stringify({ ok: true }) }}"
       }
+    },
+    {
+      "id": "a53af108-8006-4acb-be16-a4f10071f829",
+      "name": "تصفير المحاولات الخاطئة",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        784,
+        1304
+      ],
+      "parameters": {
+        "columns": {
+          "mappingMode": "defineBelow",
+          "schema": [
+            {
+              "canBeUsedToMatch": true,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "failed_attempts",
+              "id": "failed_attempts",
+              "required": false,
+              "type": "number"
+            },
+            {
+              "canBeUsedToMatch": true,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "locked_until",
+              "id": "locked_until",
+              "required": false,
+              "type": "dateTime"
+            }
+          ],
+          "value": {
+            "failed_attempts": "={{ 0 }}",
+            "locked_until": "={{ $('التحقق من كلمة المرور').item.json.old_lock }}"
+          }
+        },
+        "dataTableId": {
+          "__rl": true,
+          "cachedResultName": "hr_users",
+          "mode": "id",
+          "value": "dqq0rDGHtd5HKAao"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "condition": "eq",
+              "keyName": "id",
+              "keyValue": "={{ $('التحقق من كلمة المرور').item.json.row_id }}"
+            }
+          ]
+        },
+        "matchType": "allConditions",
+        "operation": "update",
+        "resource": "row"
+      },
+      "alwaysOutputData": true
+    },
+    {
+      "id": "0def8193-ec64-4712-a630-032ea69b14a9",
+      "name": "الحساب مقفل؟",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        896,
+        1560
+      ],
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "leftValue": "={{ $('التحقق من كلمة المرور').item.json.locked }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              }
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          }
+        }
+      }
+    },
+    {
+      "id": "717830d1-7b26-41a3-9c8e-e1342897a2a0",
+      "name": "رد: الحساب مقفل",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1120,
+        1480
+      ],
+      "parameters": {
+        "options": {
+          "responseCode": 423
+        },
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ ok: false, error: 'account_locked' }) }}"
+      }
+    },
+    {
+      "id": "5e3b949e-988b-405a-8387-63e4e82f3ca9",
+      "name": "تسجيل محاولة خاطئة",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1120,
+        1640
+      ],
+      "parameters": {
+        "columns": {
+          "mappingMode": "defineBelow",
+          "schema": [
+            {
+              "canBeUsedToMatch": true,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "failed_attempts",
+              "id": "failed_attempts",
+              "required": false,
+              "type": "number"
+            },
+            {
+              "canBeUsedToMatch": true,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "locked_until",
+              "id": "locked_until",
+              "required": false,
+              "type": "dateTime"
+            }
+          ],
+          "value": {
+            "failed_attempts": "={{ $('التحقق من كلمة المرور').item.json.attempts >= 5 ? 0 : $('التحقق من كلمة المرور').item.json.attempts }}",
+            "locked_until": "={{ $('التحقق من كلمة المرور').item.json.attempts >= 5 ? $now.plus({ minutes: 15 }).toISO() : $('التحقق من كلمة المرور').item.json.old_lock }}"
+          }
+        },
+        "dataTableId": {
+          "__rl": true,
+          "cachedResultName": "hr_users",
+          "mode": "id",
+          "value": "dqq0rDGHtd5HKAao"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "condition": "eq",
+              "keyName": "id",
+              "keyValue": "={{ $('التحقق من كلمة المرور').item.json.row_id }}"
+            }
+          ]
+        },
+        "matchType": "allConditions",
+        "operation": "update",
+        "resource": "row"
+      },
+      "onError": "continueRegularOutput",
+      "alwaysOutputData": true
     }
   ],
   "connections": {
@@ -1761,24 +1958,6 @@
         ]
       ]
     },
-    "بيانات الدخول صحيحة؟": {
-      "main": [
-        [
-          {
-            "node": "إنشاء جلسة (8 ساعات)",
-            "type": "main",
-            "index": 0
-          }
-        ],
-        [
-          {
-            "node": "رد: بيانات دخول خاطئة",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
     "إنشاء جلسة (8 ساعات)": {
       "main": [
         [
@@ -1806,6 +1985,64 @@
         [
           {
             "node": "رد: تم الخروج",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "بيانات الدخول صحيحة؟": {
+      "main": [
+        [
+          {
+            "node": "تصفير المحاولات الخاطئة",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "الحساب مقفل؟",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "تصفير المحاولات الخاطئة": {
+      "main": [
+        [
+          {
+            "node": "إنشاء جلسة (8 ساعات)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "الحساب مقفل؟": {
+      "main": [
+        [
+          {
+            "node": "رد: الحساب مقفل",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "تسجيل محاولة خاطئة",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "تسجيل محاولة خاطئة": {
+      "main": [
+        [
+          {
+            "node": "رد: بيانات دخول خاطئة",
             "type": "main",
             "index": 0
           }
